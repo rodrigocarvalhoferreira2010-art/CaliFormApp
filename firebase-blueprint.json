@@ -1,0 +1,997 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Public athlete profile, weekly ranking points, class rank progression, medals, avatar photo, achievement counters, preferences, and admin/moderation status in the users collection (no email PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the athlete."
+        },
+        "nome": {
+          "type": "string",
+          "description": "Display name shown in the profile, contacts, and weekly leaderboard."
+        },
+        "studentLevel": {
+          "type": "string",
+          "description": "Training level label (e.g., Nível 1 • Aluno Iniciante)."
+        },
+        "avatarInitial": {
+          "type": "string",
+          "description": "Single-letter avatar initial."
+        },
+        "targetGoal": {
+          "type": "string",
+          "description": "Personal park calisthenics goal."
+        },
+        "fotoBase64": {
+          "type": "string",
+          "description": "Compressed 480x480 high-resolution JPEG profile avatar encoded as Base64 string."
+        },
+        "fotoUrl": {
+          "type": "string",
+          "description": "Optional high-resolution remote avatar URL (upgraded from Google Sign-In thumbnails, max 1024 chars)."
+        },
+        "idioma": {
+          "type": "string",
+          "description": "Account interface and AI Coach language code restricted to the 6 native offline languages (pt, en, es, fr, uk, ru) and regional variants."
+        },
+        "tema": {
+          "type": "string",
+          "enum": [
+            "dark",
+            "light"
+          ],
+          "description": "App visual theme preference ('dark' default or 'light')."
+        },
+        "descansoPadraoSegundos": {
+          "type": "integer",
+          "description": "Default workout rest timer duration in seconds (45, 60, 90, or 120)."
+        },
+        "somCronometro": {
+          "type": "boolean",
+          "description": "Whether audio countdown beeps play in the final 3 seconds and rest completion."
+        },
+        "vibracaoCronometro": {
+          "type": "boolean",
+          "description": "Whether haptic vibration triggers in the final 3 seconds and rest completion."
+        },
+        "manterEcraLigado": {
+          "type": "boolean",
+          "description": "Whether to keep the device screen awake (FLAG_KEEP_SCREEN_ON) during active workout sessions."
+        },
+        "aparelhosHabituais": {
+          "type": "array",
+          "description": "List of habitual outdoor park equipment selected for AI Coach workout generation."
+        },
+        "nivelBase": {
+          "type": "string",
+          "description": "Base training level used as context by the AI Coach (Iniciante, Intermédio, Avançado)."
+        },
+        "limitacaoFisica": {
+          "type": "string",
+          "description": "Optional active injury or physical limitation note injected into AI Coach safety prompts."
+        },
+        "rankingAnonimo": {
+          "type": "boolean",
+          "description": "Privacy toggle to display the athlete as 'Atleta Anónimo' to other users in the global leaderboard."
+        },
+        "notifMensagens": {
+          "type": "boolean",
+          "description": "Whether local notifications for new direct messages and friend requests are enabled."
+        },
+        "notifMotivacao": {
+          "type": "boolean",
+          "description": "Whether daily training motivation reminders via WorkManager are enabled."
+        },
+        "notifAtualizacoes": {
+          "type": "boolean",
+          "description": "Whether app/ranking update notifications are enabled."
+        },
+        "zonaHoraria": {
+          "type": "string",
+          "description": "IANA timezone ID synced from athlete location or device timezone (e.g., Europe/Lisbon)."
+        },
+        "localizacaoTexto": {
+          "type": "string",
+          "description": "Coarse city/country label derived from athlete location or fallback."
+        },
+        "notifHora": {
+          "type": "integer",
+          "description": "Preferred daytime hour (8..21) for daily motivation reminders."
+        },
+        "notifMinuto": {
+          "type": "integer",
+          "description": "Preferred minute (0..59) for daily motivation reminders."
+        },
+        "pontuacao": {
+          "type": "integer",
+          "description": "Lifetime accumulated ranking points earned Monday to Friday."
+        },
+        "pontuacaoSemanal": {
+          "type": "integer",
+          "description": "Weekly competitive points earned Monday to Friday (reset to 0 every Sunday after 14:00 Lisbon time)."
+        },
+        "classeAtual": {
+          "type": "string",
+          "enum": [
+            "BRONZE",
+            "PRATA",
+            "OURO",
+            "PLATINA",
+            "ESMERALDA",
+            "DIAMANTE"
+          ],
+          "description": "Athlete's current competitive class tier."
+        },
+        "pontosClasse": {
+          "type": "integer",
+          "description": "Class Points (PC) accumulated inside the current class tier."
+        },
+        "medalhasOuro": {
+          "type": "integer",
+          "description": "Total 1st place weekly Gold medals won."
+        },
+        "medalhasPrata": {
+          "type": "integer",
+          "description": "Total 2nd place weekly Silver medals won."
+        },
+        "medalhasBronze": {
+          "type": "integer",
+          "description": "Total 3rd place weekly Bronze medals won."
+        },
+        "currentStreakDays": {
+          "type": "integer",
+          "description": "Current consecutive days trained streak."
+        },
+        "totalWorkoutsCompleted": {
+          "type": "integer",
+          "description": "Total number of completed workouts."
+        },
+        "totalMinutesTrained": {
+          "type": "integer",
+          "description": "Total minutes trained across all sessions."
+        },
+        "missoesIaConcluidas": {
+          "type": "integer",
+          "description": "Total AI Coach missions concluded."
+        },
+        "treinosIniciante": {
+          "type": "integer",
+          "description": "Total Beginner workouts concluded."
+        },
+        "treinosIntermedio": {
+          "type": "integer",
+          "description": "Total Intermediate workouts concluded."
+        },
+        "treinosAvancado": {
+          "type": "integer",
+          "description": "Total Advanced workouts concluded."
+        },
+        "missoesSeguidasSemRecusar": {
+          "type": "integer",
+          "description": "Consecutive AI Coach missions concluded without rejecting."
+        },
+        "treinosRecuperacaoConcluidos": {
+          "type": "integer",
+          "description": "Total injury/recovery adaptive workouts concluded."
+        },
+        "maiorSessaoMinutos": {
+          "type": "integer",
+          "description": "Longest single completed workout duration in minutes."
+        },
+        "totalAmigos": {
+          "type": "integer",
+          "description": "Total accepted friends count."
+        },
+        "mensagensEnviadas": {
+          "type": "integer",
+          "description": "Total direct chat messages sent to friends."
+        },
+        "melhorPosicaoRanking": {
+          "type": "integer",
+          "description": "Best active leaderboard position achieved (0 if none yet, 1..N otherwise)."
+        },
+        "posicoesRankingAlcancadas": {
+          "type": "array",
+          "description": "Distinct podium leaderboard positions achieved (values in 1..3) used for exclusive Top 1 / Top 2 / Top 3 achievements."
+        },
+        "masteredExerciseIds": {
+          "type": "array",
+          "description": "List of mastered exercise IDs."
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "user",
+            "aluno",
+            "professor",
+            "admin"
+          ],
+          "description": "Authoritative user role ('user'/'aluno', 'professor', or 'admin'), modifiable only by admins."
+        },
+        "isAdmin": {
+          "type": "boolean",
+          "description": "Mirrored administrator flag, modifiable only by admins."
+        },
+        "banido": {
+          "type": "boolean",
+          "description": "Whether this athlete account is banned by an administrator."
+        },
+        "banMotivo": {
+          "type": "string",
+          "description": "Reason recorded by the administrator when banning the account."
+        },
+        "banAtMillis": {
+          "type": "integer",
+          "description": "Epoch timestamp in milliseconds when the ban was applied."
+        },
+        "conquistasManuais": {
+          "type": "array",
+          "description": "Achievement IDs manually awarded/unlocked by an administrator."
+        },
+        "primeiroNome": {
+          "type": "string",
+          "description": "Athlete first name collected during Mini-Ficha onboarding."
+        },
+        "ultimoNome": {
+          "type": "string",
+          "description": "Athlete last name collected during Mini-Ficha onboarding."
+        },
+        "genero": {
+          "type": "string",
+          "enum": ["", "Masculino", "Feminino", "Outro"],
+          "description": "Athlete gender selected during Mini-Ficha onboarding."
+        },
+        "dataNascimento": {
+          "type": "string",
+          "description": "Birth date in DD/MM/YYYY format collected during Mini-Ficha onboarding."
+        },
+        "idade": {
+          "type": "integer",
+          "description": "Computed athlete age from birth date."
+        },
+        "planoSemanal": {
+          "type": "string",
+          "enum": ["", "1t/s", "2t/s", "3t/s", "4t/s", "5t/s"],
+          "description": "Weekly workout commitment goal selected in Mini-Ficha."
+        },
+        "miniFichaConcluida": {
+          "type": "boolean",
+          "description": "Whether the mandatory Mini-Ficha onboarding form has been completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() when the account is created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on every update."
+        }
+      },
+      "required": [
+        "uid",
+        "nome",
+        "studentLevel",
+        "avatarInitial",
+        "targetGoal",
+        "idioma",
+        "pontuacao",
+        "pontuacaoSemanal",
+        "classeAtual",
+        "pontosClasse",
+        "medalhasOuro",
+        "medalhasPrata",
+        "medalhasBronze",
+        "currentStreakDays",
+        "totalWorkoutsCompleted",
+        "totalMinutesTrained",
+        "missoesIaConcluidas",
+        "masteredExerciseIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authoritative administrator membership document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Normalized lowercase email of the administrator."
+        },
+        "nome": {
+          "type": "string",
+          "description": "Display name of the administrator."
+        },
+        "addedByUid": {
+          "type": "string",
+          "description": "UID of the administrator who granted this role."
+        },
+        "addedByEmail": {
+          "type": "string",
+          "description": "Email of the administrator who granted this role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "nome",
+        "addedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SystemConfig": {
+      "title": "SystemConfig",
+      "description": "Global moderation, chat lock, pinned community notice, and maintenance mode controls stored at /system/config.",
+      "type": "object",
+      "properties": {
+        "chatsBloqueados": {
+          "type": "boolean",
+          "description": "When true, all direct user chats are locked for sending/editing."
+        },
+        "chatsBloqueioMotivo": {
+          "type": "string",
+          "description": "Optional reason shown when chats are locked."
+        },
+        "avisoDestaqueAtivo": {
+          "type": "boolean",
+          "description": "Whether a pinned daily notice or community mission banner is visible on home."
+        },
+        "avisoDestaqueTitulo": {
+          "type": "string",
+          "description": "Title of the pinned community notice."
+        },
+        "avisoDestaqueTexto": {
+          "type": "string",
+          "description": "Body of the pinned community notice."
+        },
+        "modoManutencao": {
+          "type": "boolean",
+          "description": "Whether maintenance mode notice is active for athletes."
+        },
+        "manutencaoMensagem": {
+          "type": "string",
+          "description": "Optional maintenance mode explanation."
+        },
+        "updatedByUid": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "chatsBloqueados",
+        "avisoDestaqueAtivo",
+        "modoManutencao",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "GlobalBroadcast": {
+      "title": "GlobalBroadcast",
+      "description": "Global announcement dispatched by an administrator to all signed-in users and FCM topic listeners.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "senderUid": {
+          "type": "string"
+        },
+        "senderName": {
+          "type": "string"
+        },
+        "timestampMillis": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "message",
+        "senderUid",
+        "senderName",
+        "timestampMillis",
+        "createdAt"
+      ]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Append-only audit trail entry recording every administrative action.",
+      "type": "object",
+      "properties": {
+        "adminUid": {
+          "type": "string"
+        },
+        "adminName": {
+          "type": "string"
+        },
+        "actionType": {
+          "type": "string"
+        },
+        "targetSummary": {
+          "type": "string"
+        },
+        "details": {
+          "type": "string"
+        },
+        "timestampMillis": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "adminUid",
+        "adminName",
+        "actionType",
+        "targetSummary",
+        "details",
+        "timestampMillis",
+        "createdAt"
+      ]
+    },
+    "PrivateAccount": {
+      "title": "PrivateAccount",
+      "description": "Owner-only PII document storing the authenticated user's email address (readable by admins for moderation).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Authenticated user email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmailIndex": {
+      "title": "EmailIndex",
+      "description": "Exact-match SHA-256 email lookup document allowing signed-in athletes to find friends by exact email without listing emails.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID owning the indexed email."
+        },
+        "nome": {
+          "type": "string",
+          "description": "Public display name of the athlete."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "uid",
+        "nome",
+        "updatedAt"
+      ]
+    },
+    "FriendContact": {
+      "title": "FriendContact",
+      "description": "Friendship status and direct chat preview entry under a user's friends subcollection.",
+      "type": "object",
+      "properties": {
+        "friendUid": {
+          "type": "string",
+          "description": "UID of the peer athlete."
+        },
+        "friendName": {
+          "type": "string",
+          "description": "Display name of the peer athlete."
+        },
+        "friendFotoBase64": {
+          "type": "string",
+          "description": "Cached Base64 avatar thumbnail of the peer athlete."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending_sent",
+            "pending_received",
+            "accepted"
+          ],
+          "description": "Friendship workflow status."
+        },
+        "lastMessage": {
+          "type": "string",
+          "description": "Latest direct message preview text."
+        },
+        "lastMessageTimestampMillis": {
+          "type": "integer",
+          "description": "Epoch timestamp of the latest message."
+        },
+        "unreadCount": {
+          "type": "integer",
+          "description": "Unread message count for the owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when relationship was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "friendUid",
+        "friendName",
+        "friendFotoBase64",
+        "status",
+        "lastMessage",
+        "lastMessageTimestampMillis",
+        "unreadCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Parent 1-to-1 chat room document identifying both accepted participants.",
+      "type": "object",
+      "properties": {
+        "participantUids": {
+          "type": "array",
+          "description": "Sorted 2-element list of participant Firebase Auth UIDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "participantUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Direct message sent between two accepted athlete friends (editable within 10 minutes and deletable within 24 hours of creation, or moderated by admin).",
+      "type": "object",
+      "properties": {
+        "senderUid": {
+          "type": "string"
+        },
+        "recipientUid": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "timestampMillis": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "edited": {
+          "type": "boolean",
+          "description": "Whether the sender edited this direct message."
+        },
+        "editedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last edit."
+        },
+        "editedAtMillis": {
+          "type": "integer",
+          "description": "Epoch timestamp in milliseconds of the last edit."
+        }
+      },
+      "required": [
+        "senderUid",
+        "recipientUid",
+        "text",
+        "timestampMillis",
+        "createdAt"
+      ]
+    },
+    "WorkoutHistory": {
+      "title": "WorkoutHistory",
+      "description": "Completed workout record belonging to an athlete.",
+      "type": "object",
+      "properties": {
+        "workoutTitle": {
+          "type": "string",
+          "description": "Title of the completed workout."
+        },
+        "dateFormatted": {
+          "type": "string",
+          "description": "Human-readable day and hour summary."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Duration of the session in minutes."
+        },
+        "completedExerciseNames": {
+          "type": "array",
+          "description": "List of completed exercise names."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": [
+            "BEGINNER",
+            "INTERMEDIATE",
+            "ADVANCED"
+          ],
+          "description": "Difficulty level enum name."
+        },
+        "ratingStars": {
+          "type": "integer",
+          "description": "Session self-rating between 1 and 5."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional session notes."
+        },
+        "pointsEarned": {
+          "type": "integer",
+          "description": "Weekly ranking points awarded for this workout (0 on weekends)."
+        },
+        "timestampMillis": {
+          "type": "integer",
+          "description": "Epoch timestamp in milliseconds used for weekday calendar mapping."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "workoutTitle",
+        "dateFormatted",
+        "durationMinutes",
+        "completedExerciseNames",
+        "difficulty",
+        "ratingStars",
+        "notes",
+        "pointsEarned",
+        "timestampMillis",
+        "createdAt"
+      ]
+    },
+    "SeasonControl": {
+      "title": "SeasonControl",
+      "description": "Singleton control document tracking the active weekly season and atomic Sunday 14:00 rollover state.",
+      "type": "object",
+      "properties": {
+        "currentWeekId": {
+          "type": "string",
+          "description": "Current competitive week identifier (e.g., 2026-W47)."
+        },
+        "lastClosedWeekId": {
+          "type": "string",
+          "description": "Most recently closed competitive week identifier."
+        },
+        "lastClosedByUid": {
+          "type": "string",
+          "description": "UID of the signed-in user whose client executed the transactional rollover."
+        },
+        "lastWinners": {
+          "type": "array",
+          "description": "Summary lines of the Top 5 weekly winners awarded on rollover."
+        },
+        "lastClosedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this season record was initialized or closed."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "currentWeekId",
+        "lastClosedWeekId",
+        "lastClosedByUid",
+        "lastWinners",
+        "lastClosedAt",
+        "updatedAt"
+      ]
+    },
+    "AnalyticsSession": {
+      "title": "AnalyticsSession",
+      "description": "Bounded per-user telemetry session tracking app-open duration, workout duration, period of day, and workouts completed (writable by session owner, readable exclusively by admins).",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string" },
+        "uid": { "type": "string" },
+        "dateKey": { "type": "string", "description": "YYYY-MM-DD local date key." },
+        "monthKey": { "type": "string", "description": "YYYY-MM month key." },
+        "yearKey": { "type": "string", "description": "YYYY year key." },
+        "periodOfDay": {
+          "type": "string",
+          "enum": ["MANHA", "TARDE", "FIM_DE_TARDE", "NOITE", "MADRUGADA"]
+        },
+        "appOpenMinutes": { "type": "integer" },
+        "workoutMinutes": { "type": "integer" },
+        "workoutsCompleted": { "type": "integer" },
+        "startedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sessionId",
+        "uid",
+        "dateKey",
+        "monthKey",
+        "yearKey",
+        "periodOfDay",
+        "appOpenMinutes",
+        "workoutMinutes",
+        "workoutsCompleted",
+        "startedAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReportSummary": {
+      "title": "ReportSummary",
+      "description": "Aggregated administrative usage and engagement summary document accessible exclusively to admins.",
+      "type": "object",
+      "properties": {
+        "summaryId": { "type": "string" },
+        "granularity": {
+          "type": "string",
+          "enum": ["DAILY", "WEEKLY", "MONTHLY", "YEARLY", "SNAPSHOT"]
+        },
+        "periodKey": { "type": "string" },
+        "totalEntries": { "type": "integer" },
+        "activeUsersCount": { "type": "integer" },
+        "totalAppOpenMinutes": { "type": "integer" },
+        "totalWorkoutMinutes": { "type": "integer" },
+        "peakPeriodOfDay": {
+          "type": "string",
+          "enum": ["MANHA", "TARDE", "FIM_DE_TARDE", "NOITE", "MADRUGADA", "NONE"]
+        },
+        "generatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "summaryId",
+        "granularity",
+        "periodKey",
+        "totalEntries",
+        "activeUsersCount",
+        "totalAppOpenMinutes",
+        "totalWorkoutMinutes",
+        "peakPeriodOfDay",
+        "generatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Denuncia": {
+      "title": "Denuncia",
+      "description": "Bug or user misconduct report submitted by signed-in users and moderated exclusively by admins.",
+      "type": "object",
+      "properties": {
+        "denunciaId": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["BUG", "USER"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "IN_REVIEW", "RESOLVED", "DISMISSED"]
+        },
+        "reporterUid": { "type": "string" },
+        "reporterName": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "targetName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "adminNotes": { "type": "string" },
+        "reviewedByUid": { "type": "string" },
+        "createdAtMillis": { "type": "integer" },
+        "updatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "denunciaId",
+        "type",
+        "status",
+        "reporterUid",
+        "reporterName",
+        "targetUid",
+        "targetName",
+        "title",
+        "description",
+        "adminNotes",
+        "reviewedByUid",
+        "createdAtMillis",
+        "updatedAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuthorizedAccount": {
+      "title": "AuthorizedAccount",
+      "description": "School-authorized email allowlist entry keyed by SHA-256 hex digest of normalized email.",
+      "type": "object",
+      "properties": {
+        "emailKey": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "presetRole": {
+          "type": "string",
+          "enum": ["user", "professor", "admin"]
+        },
+        "active": { "type": "boolean" },
+        "addedByUid": { "type": "string" },
+        "addedByEmail": { "type": "string" },
+        "createdAtMillis": { "type": "integer" },
+        "updatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "emailKey",
+        "email",
+        "presetRole",
+        "active",
+        "addedByUid",
+        "addedByEmail",
+        "createdAtMillis",
+        "updatedAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
+      },
+      "description": "Global athlete leaderboard, weekly points, class rank, public medals, avatar photo, and 30 achievement counters (no email PII)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": {
+        "$ref": "#/entities/PrivateAccount"
+      },
+      "description": "Owner/admin private account PII (email)."
+    },
+    "/users/{userId}/history/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/WorkoutHistory"
+      },
+      "description": "Owner/admin completed workout logs used for history and weekly progress charts."
+    },
+    "/users/{userId}/friends/{friendUid}": {
+      "schema": {
+        "$ref": "#/entities/FriendContact"
+      },
+      "description": "Owner's friend requests and accepted contacts with chat preview metadata."
+    },
+    "/email_index/{emailKey}": {
+      "schema": {
+        "$ref": "#/entities/EmailIndex"
+      },
+      "description": "SHA-256 keyed exact-email lookup index (get allowed, list forbidden)."
+    },
+    "/chats/{chatId}": {
+      "schema": {
+        "$ref": "#/entities/ChatThread"
+      },
+      "description": "1-to-1 chat room metadata for accepted friends."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/DirectMessage"
+      },
+      "description": "Direct messages within an accepted friend chat."
+    },
+    "/system/{docId}": {
+      "schema": {
+        "$ref": "#/entities/SeasonControl"
+      },
+      "description": "Global control documents (system/season for weekly rollovers, system/config for admin controls)."
+    },
+    "/system/config/broadcasts/{broadcastId}": {
+      "schema": {
+        "$ref": "#/entities/GlobalBroadcast"
+      },
+      "description": "Global notifications dispatched by admins to all users."
+    },
+    "/admins/{targetUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminMember"
+      },
+      "description": "Authoritative administrator roster keyed by Firebase Auth UID."
+    },
+    "/admin_logs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/AdminAuditLog"
+      },
+      "description": "Append-only administrative audit logs."
+    },
+    "/analytics_sessions/{sessionId}": {
+      "schema": {
+        "$ref": "#/entities/AnalyticsSession"
+      },
+      "description": "Per-user session telemetry (write-own, read-admin-only) isolating company usage analytics from athlete Coach AI."
+    },
+    "/reports_summaries/{summaryId}": {
+      "schema": {
+        "$ref": "#/entities/ReportSummary"
+      },
+      "description": "Admin-only aggregated reports summaries."
+    },
+    "/denuncias/{denunciaId}": {
+      "schema": {
+        "$ref": "#/entities/Denuncia"
+      },
+      "description": "Bug and user misconduct reports moderated by administrators."
+    },
+    "/authorized_accounts/{emailKey}": {
+      "schema": {
+        "$ref": "#/entities/AuthorizedAccount"
+      },
+      "description": "School email allowlist managed by administrators to restrict registration and sign-in."
+    }
+  }
+}

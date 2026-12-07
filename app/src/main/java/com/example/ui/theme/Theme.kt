@@ -8,49 +8,52 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = CaliNeonLime,
-    onPrimary = Color(0xFF0F1115),
-    primaryContainer = Color(0xFF263300),
-    onPrimaryContainer = CaliNeonLime,
-    secondary = CaliElectricCyan,
-    onSecondary = Color(0xFF082F49),
-    secondaryContainer = Color(0xFF0C4A6E),
-    onSecondaryContainer = Color(0xFFBAE6FD),
-    tertiary = CaliAmber,
-    background = CaliBlack,
-    onBackground = CaliTextPrimary,
-    surface = CaliSurfaceDark,
-    onSurface = CaliTextPrimary,
-    surfaceVariant = CaliSurfaceCard,
-    onSurfaceVariant = CaliTextSecondary,
-    outline = CaliBorder
+    primary = DarkCaliColors.themeRed,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFF450A0A),
+    onPrimaryContainer = DarkCaliColors.themeOrange,
+    secondary = DarkCaliColors.themeOrange,
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFF431407),
+    onSecondaryContainer = Color(0xFFFFD8D8),
+    tertiary = DarkCaliColors.themeOrange,
+    background = DarkCaliColors.black,
+    onBackground = DarkCaliColors.textPrimary,
+    surface = DarkCaliColors.surfaceDark,
+    onSurface = DarkCaliColors.textPrimary,
+    surfaceVariant = DarkCaliColors.surfaceCard,
+    onSurfaceVariant = DarkCaliColors.textSecondary,
+    outline = DarkCaliColors.border
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF4D7C0F),
+    primary = LightCaliColors.themeRed,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFECFCCB),
-    onPrimaryContainer = Color(0xFF1A2E05),
-    secondary = Color(0xFF0284C7),
+    primaryContainer = Color(0xFFFEE2E2),
+    onPrimaryContainer = Color(0xFF7F1D1D),
+    secondary = LightCaliColors.themeOrange,
     onSecondary = Color.White,
-    tertiary = Color(0xFFD97706),
-    background = Color(0xFFF8FAFC),
-    onBackground = Color(0xFF0F172A),
-    surface = Color.White,
-    onSurface = Color(0xFF0F172A),
-    surfaceVariant = Color(0xFFF1F5F9),
-    onSurfaceVariant = Color(0xFF475569),
-    outline = Color(0xFFCBD5E1)
+    secondaryContainer = Color(0xFFFFEDD5),
+    onSecondaryContainer = Color(0xFF7C2D12),
+    tertiary = LightCaliColors.themeOrange,
+    background = LightCaliColors.surfaceDark,
+    onBackground = LightCaliColors.textPrimary,
+    surface = LightCaliColors.surfaceCard,
+    onSurface = LightCaliColors.textPrimary,
+    surfaceVariant = LightCaliColors.surfaceElevated,
+    onSurfaceVariant = LightCaliColors.textSecondary,
+    outline = LightCaliColors.border
 )
 
 @Composable
 fun CaliFormTheme(
-    darkTheme: Boolean = true, // Default to sleek athletic dark theme
-    dynamicColor: Boolean = false, // Keep branded high contrast theme
+    darkTheme: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -62,14 +65,17 @@ fun CaliFormTheme(
         else -> LightColorScheme
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    val caliColors = if (darkTheme) DarkCaliColors else LightCaliColors
+
+    CompositionLocalProvider(LocalCaliColors provides caliColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }
 
-// Backward compatibility alias for preview
 @Composable
 fun MyApplicationTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

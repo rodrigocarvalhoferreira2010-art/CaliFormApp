@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.caliform.i18n.LocalAppStrings
 import com.example.caliform.model.BodyArea
 import com.example.caliform.model.DifficultyLevel
 import com.example.caliform.model.DurationCategory
@@ -38,6 +39,7 @@ fun BodyAreaChipsRow(
     onSelectArea: (BodyArea?) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalAppStrings.current
     val scrollState = rememberScrollState()
     Row(
         modifier = modifier
@@ -47,18 +49,13 @@ fun BodyAreaChipsRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         FilterChipPill(
-            label = "Todas as Áreas",
+            label = strings.allAreasChip,
             isSelected = selectedArea == null,
             onClick = { onSelectArea(null) }
         )
         BodyArea.values().forEach { area ->
             FilterChipPill(
-                label = when (area) {
-                    BodyArea.UPPER_BODY -> "Superiores"
-                    BodyArea.CORE -> "Core & Abdominais"
-                    BodyArea.LOWER_BODY -> "Inferiores"
-                    BodyArea.FULL_BODY_SKILLS -> "Habilidades"
-                },
+                label = strings.bodyAreaLabel(area),
                 isSelected = selectedArea == area,
                 onClick = { onSelectArea(area) }
             )
@@ -72,6 +69,7 @@ fun DifficultyChipsRow(
     onSelectDifficulty: (DifficultyLevel?) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalAppStrings.current
     val scrollState = rememberScrollState()
     Row(
         modifier = modifier
@@ -81,13 +79,13 @@ fun DifficultyChipsRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         FilterChipPill(
-            label = "Todos os Níveis",
+            label = strings.allLevelsChip,
             isSelected = selectedDifficulty == null,
             onClick = { onSelectDifficulty(null) }
         )
         DifficultyLevel.values().forEach { diff ->
             FilterChipPill(
-                label = diff.displayName,
+                label = strings.difficultyLabel(diff),
                 isSelected = selectedDifficulty == diff,
                 accentColor = Color(diff.colorHex),
                 onClick = { onSelectDifficulty(diff) }
@@ -102,6 +100,7 @@ fun EquipmentChipsRow(
     onSelectEquipment: (Equipment?) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalAppStrings.current
     val scrollState = rememberScrollState()
     Row(
         modifier = modifier
@@ -111,13 +110,13 @@ fun EquipmentChipsRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         FilterChipPill(
-            label = "Qualquer Equipamento",
+            label = strings.anyEquipmentChip,
             isSelected = selectedEquipment == null,
             onClick = { onSelectEquipment(null) }
         )
         Equipment.values().forEach { eq ->
             FilterChipPill(
-                label = eq.shortName,
+                label = strings.equipmentShortLabel(eq),
                 isSelected = selectedEquipment == eq,
                 accentColor = CaliElectricCyan,
                 onClick = { onSelectEquipment(eq) }
@@ -137,7 +136,7 @@ fun FilterChipPill(
         modifier = Modifier
             .height(36.dp)
             .clip(RoundedCornerShape(18.dp))
-            .background(if (isSelected) CaliSurfaceElevated else CaliSurfaceCard)
+            .background(if (isSelected) accentColor else CaliSurfaceCard)
             .border(
                 width = 1.dp,
                 color = if (isSelected) accentColor else CaliBorder,
@@ -150,8 +149,8 @@ fun FilterChipPill(
         Text(
             text = label,
             fontSize = 12.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) accentColor else CaliTextSecondary
+            fontWeight = FontWeight.Bold,
+            color = if (isSelected) Color.White else CaliTextSecondary
         )
     }
 }

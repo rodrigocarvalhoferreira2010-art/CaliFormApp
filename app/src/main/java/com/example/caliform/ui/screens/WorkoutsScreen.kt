@@ -29,12 +29,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.ElectricBolt
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Weekend
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -63,10 +65,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.caliform.data.CaliformRepository
+import com.example.caliform.i18n.LocalAppStrings
 import com.example.caliform.model.DifficultyLevel
 import com.example.caliform.model.Equipment
 import com.example.caliform.model.Exercise
+import com.example.caliform.model.SystemControlState
 import com.example.caliform.model.Workout
+import com.example.caliform.ui.components.PinnedNoticeCard
 import com.example.ui.theme.CaliBorder
 import com.example.ui.theme.CaliElectricCyan
 import com.example.ui.theme.CaliNeonLime
@@ -76,6 +82,7 @@ import com.example.ui.theme.CaliSurfaceElevated
 import com.example.ui.theme.CaliTextMuted
 import com.example.ui.theme.CaliTextPrimary
 import com.example.ui.theme.CaliTextSecondary
+import com.example.ui.theme.CaliThemeOrange
 
 @Composable
 fun WorkoutsScreen(
@@ -84,9 +91,12 @@ fun WorkoutsScreen(
     onViewExercise: (String) -> Unit,
     onNavigateToAiCoach: () -> Unit,
     exerciseMap: Map<String, Exercise>,
+    isWeekendRestDay: Boolean = !CaliformRepository.isScoringDay(),
+    systemControlState: SystemControlState = SystemControlState(),
     modifier: Modifier = Modifier
 ) {
     var selectedEquipFilter by remember { mutableStateOf<Equipment?>(null) }
+    val strings = LocalAppStrings.current
 
     LazyColumn(
         contentPadding = PaddingValues(bottom = 80.dp),
@@ -109,60 +119,93 @@ fun WorkoutsScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "HUB DE TREINOS",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Black,
-                            color = CaliTextPrimary,
-                            letterSpacing = 1.sp
+                            text = strings.workoutsTitle,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = CaliTextPrimary
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Toca nos níveis para expandir ou usa o IA Coach",
-                            fontSize = 12.sp,
+                            text = strings.workoutsSubtitle,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
                             color = CaliTextSecondary
                         )
                     }
 
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
 
-                    // Botão para navegar para a aba do IA Coach
+                    // Botão para consultar o Coach Pessoal
                     Box(
                         modifier = Modifier
-                            .height(38.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(CaliNeonLime.copy(alpha = 0.15f))
-                            .border(1.dp, CaliNeonLime, RoundedCornerShape(10.dp))
+                            .height(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(CaliNeonLime.copy(alpha = 0.12f))
+                            .border(1.dp, CaliNeonLime.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
                             .clickable(onClick = onNavigateToAiCoach)
-                            .padding(horizontal = 10.dp),
+                            .padding(horizontal = 12.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = Icons.Default.AutoAwesome,
+                                imageVector = Icons.Default.Chat,
                                 contentDescription = null,
-                                tint = CaliNeonLime,
+                                tint = CaliThemeOrange,
                                 modifier = Modifier.size(16.dp)
                             )
-                            Spacer(modifier = Modifier.width(5.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "IA Coach →",
-                                fontSize = 11.sp,
+                                text = strings.navCoach,
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = CaliNeonLime
+                                color = CaliThemeOrange
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
+                if (systemControlState.avisoDestaqueAtivo) {
+                    PinnedNoticeCard(systemState = systemControlState)
+                    Spacer(modifier = Modifier.height(14.dp))
+                }
 
-                // FILTRO RÁPIDO POR EQUIPAMENTO NO PARQUE COM BOTÕES UNIFORMES
+                if (isWeekendRestDay) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(CaliThemeOrange.copy(alpha = 0.14f))
+                            .border(1.dp, CaliThemeOrange, RoundedCornerShape(12.dp))
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                            .testTag("weekend_notice_banner"),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Weekend,
+                            contentDescription = strings.weekendRestNotice,
+                            tint = CaliThemeOrange,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = strings.weekendRestNotice,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = CaliTextPrimary,
+                            lineHeight = 18.sp
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(14.dp))
+                }
+
+                // FILTRO RÁPIDO POR EQUIPAMENTO NO PARQUE
                 Text(
-                    text = "FILTRAR POR EQUIPAMENTO NO PARQUE:",
-                    fontSize = 10.sp,
+                    text = strings.equipmentFilterLabel,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = CaliTextMuted,
-                    letterSpacing = 1.sp
+                    color = CaliTextSecondary
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 val scroll = rememberScrollState()
@@ -173,13 +216,13 @@ fun WorkoutsScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     EquipmentFilterPill(
-                        label = "Todos Equipamentos",
+                        label = strings.filterAll,
                         isSelected = selectedEquipFilter == null,
                         onClick = { selectedEquipFilter = null }
                     )
                     Equipment.values().forEach { eq ->
                         EquipmentFilterPill(
-                            label = eq.shortName,
+                            label = strings.equipmentShortLabel(eq),
                             isSelected = selectedEquipFilter == eq,
                             onClick = { selectedEquipFilter = if (selectedEquipFilter == eq) null else eq }
                         )
@@ -196,8 +239,8 @@ fun WorkoutsScreen(
             }
             LevelHubSection(
                 level = DifficultyLevel.BEGINNER,
-                title = "Iniciante",
-                subtitle = "Bases, postura na barra baixa (1.75m), solo e cama de abdominais",
+                title = strings.levelBeginner,
+                subtitle = strings.levelBeginnerSub,
                 imageRes = R.drawable.img_beginner_training,
                 workouts = beginnerWorkouts,
                 exerciseMap = exerciseMap,
@@ -214,8 +257,8 @@ fun WorkoutsScreen(
             }
             LevelHubSection(
                 level = DifficultyLevel.INTERMEDIATE,
-                title = "Intermédio",
-                subtitle = "Elevações na barra alta (2.25m), fundos nas paralelas (1m) e banco",
+                title = strings.levelIntermediate,
+                subtitle = strings.levelIntermediateSub,
                 imageRes = R.drawable.img_intermediate_training,
                 workouts = intermediateWorkouts,
                 exerciseMap = exerciseMap,
@@ -232,8 +275,8 @@ fun WorkoutsScreen(
             }
             LevelHubSection(
                 level = DifficultyLevel.ADVANCED,
-                title = "Avançado",
-                subtitle = "Muscle-Ups, Dragon Flag no banco, L-Sit nas paralelas e Pistols",
+                title = strings.levelAdvanced,
+                subtitle = strings.levelAdvancedSub,
                 imageRes = R.drawable.img_advanced_training,
                 workouts = advancedWorkouts,
                 exerciseMap = exerciseMap,
@@ -257,6 +300,7 @@ fun LevelHubSection(
 ) {
     // 1- POR NORMA DIMINUÍDAS (RECOLHIDAS) NO INÍCIO, SÓ ABRE QUANDO CLICAR
     var isExpanded by remember { mutableStateOf(false) }
+    val strings = LocalAppStrings.current
 
     Column(
         modifier = Modifier
@@ -319,25 +363,25 @@ fun LevelHubSection(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = title.uppercase(),
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Black,
-                                color = CaliTextPrimary,
-                                letterSpacing = 1.sp
+                                text = title,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = CaliTextPrimary
                             )
                         }
                         Spacer(modifier = Modifier.height(3.dp))
                         Text(
                             text = subtitle,
-                            fontSize = 11.sp,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
                             color = CaliTextSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = if (isExpanded) "▲ Tocar para recolher" else "▼ Tocar para ver treinos (${workouts.size})",
-                            fontSize = 10.sp,
+                            text = if (isExpanded) strings.collapseText else "${workouts.size} ${strings.workoutsCountSuffix}",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(level.colorHex)
                         )
@@ -354,7 +398,7 @@ fun LevelHubSection(
                     ) {
                         Icon(
                             imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                            contentDescription = if (isExpanded) "Recolher" else "Expandir",
+                            contentDescription = if (isExpanded) strings.collapseText else strings.expandText,
                             tint = Color(level.colorHex),
                             modifier = Modifier.size(24.dp)
                         )
@@ -383,7 +427,7 @@ fun LevelHubSection(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Nenhum treino com o equipamento selecionado. Limpa o filtro acima.",
+                            text = strings.noWorkoutsFilterMsg,
                             fontSize = 12.sp,
                             color = CaliTextSecondary
                         )
@@ -412,6 +456,7 @@ fun WorkoutHubRowItem(
     onViewExercise: (String) -> Unit,
     exerciseMap: Map<String, Exercise>
 ) {
+    val strings = LocalAppStrings.current
     Card(
         colors = CardDefaults.cardColors(containerColor = CaliSurfaceCard),
         shape = RoundedCornerShape(12.dp),
@@ -443,15 +488,15 @@ fun WorkoutHubRowItem(
                             Icon(
                                 imageVector = if (workout.durationMinutes <= 15) Icons.Default.ElectricBolt else Icons.Default.Schedule,
                                 contentDescription = null,
-                                tint = CaliNeonLime,
-                                modifier = Modifier.size(12.dp)
+                                tint = CaliThemeOrange,
+                                modifier = Modifier.size(13.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "${workout.durationMinutes} MIN",
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Black,
-                                color = CaliNeonLime
+                                color = CaliThemeOrange
                             )
                         }
                     }
@@ -486,31 +531,20 @@ fun WorkoutHubRowItem(
                     ) {
                         Icon(
                             imageVector = Icons.Default.PlayArrow,
-                            contentDescription = "Começar treino",
-                            tint = Color(0xFF0F1115),
+                            contentDescription = strings.startWorkoutDesc,
+                            tint = Color.White,
                             modifier = Modifier.size(15.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Iniciar",
-                            fontSize = 12.sp,
+                            text = strings.startButton,
+                            fontSize = 13.sp,
                             fontWeight = FontWeight.Black,
-                            color = Color(0xFF0F1115)
+                            color = Color.White
                         )
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            // Subtítulo
-            Text(
-                text = workout.subtitle,
-                fontSize = 11.sp,
-                color = CaliTextSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
 
             Spacer(modifier = Modifier.height(6.dp))
 
@@ -523,18 +557,13 @@ fun WorkoutHubRowItem(
                     imageVector = Icons.Default.Handyman,
                     contentDescription = null,
                     tint = CaliElectricCyan,
-                    modifier = Modifier.size(13.dp)
+                    modifier = Modifier.size(14.dp)
                 )
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Equipamento: ",
-                    fontSize = 10.sp,
+                    text = workout.equipmentNeeded.joinToString(", ") { strings.equipmentShortLabel(it) },
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = CaliElectricCyan
-                )
-                Text(
-                    text = workout.equipmentNeeded.joinToString(", ") { it.shortName },
-                    fontSize = 10.sp,
                     color = CaliTextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -548,38 +577,39 @@ fun WorkoutHubRowItem(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                workout.exerciseIds.take(4).forEachIndexed { i, exId ->
+                workout.exerciseIds.take(3).forEach { exId ->
                     val ex = exerciseMap[exId]
                     Box(
                         modifier = Modifier
-                            .height(24.dp)
+                            .height(28.dp)
                             .clip(RoundedCornerShape(6.dp))
                             .background(CaliSurfaceElevated)
                             .border(0.5.dp, CaliBorder, RoundedCornerShape(6.dp))
                             .clickable { onViewExercise(exId) }
-                            .padding(horizontal = 6.dp),
+                            .padding(horizontal = 8.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = ex?.title ?: exId,
-                            fontSize = 9.sp,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
                             color = CaliTextSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
-                if (workout.exerciseIds.size > 4) {
+                if (workout.exerciseIds.size > 3) {
                     Box(
                         modifier = Modifier
-                            .height(24.dp)
+                            .height(28.dp)
                             .padding(horizontal = 4.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "+${workout.exerciseIds.size - 4}",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
+                            text = "+${workout.exerciseIds.size - 3}",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Black,
                             color = CaliTextMuted
                         )
                     }
@@ -612,7 +642,7 @@ fun EquipmentFilterPill(
         Text(
             text = label,
             fontSize = 12.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = FontWeight.Bold,
             color = if (isSelected) CaliNeonLime else CaliTextSecondary
         )
     }

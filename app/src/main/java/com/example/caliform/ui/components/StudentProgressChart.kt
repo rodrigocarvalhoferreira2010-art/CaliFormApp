@@ -45,6 +45,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.caliform.i18n.LocalAppLanguage
+import com.example.caliform.i18n.LocalAppStrings
 import com.example.caliform.model.DifficultyLevel
 import com.example.caliform.model.HistoryRecord
 import com.example.caliform.model.UserProfile
@@ -54,9 +56,12 @@ import com.example.ui.theme.CaliNeonLime
 import com.example.ui.theme.CaliSurfaceCard
 import com.example.ui.theme.CaliSurfaceDark
 import com.example.ui.theme.CaliSurfaceElevated
+import com.example.ui.theme.CaliTextAccentRed
 import com.example.ui.theme.CaliTextMuted
 import com.example.ui.theme.CaliTextPrimary
 import com.example.ui.theme.CaliTextSecondary
+import com.example.ui.theme.CaliThemeOrange
+import com.example.ui.theme.CaliThemeRed
 
 data class DayTrainingData(
     val dayLabel: String,
@@ -72,11 +77,17 @@ fun StudentProgressChart(
     modifier: Modifier = Modifier
 ) {
     var selectedChartTab by remember { mutableIntStateOf(0) } // 0: Barras, 1: Linha
+    val strings = LocalAppStrings.current
+    val language = LocalAppLanguage.current
 
-    // Calcula os dados semanais dinamicamente de acordo com o aluno e os seus registos reais
-    val weeklyData by remember(currentUser.id, currentUser.totalWorkoutsCompleted, historyList.size) {
+    // Calcula os dados semanais dinamicamente com base no calendário real de cada treino
+    val weeklyData by remember(currentUser.id, historyList, strings.weekDays, language.code) {
         derivedStateOf {
-            generateWeeklyDataForStudent(currentUser, historyList)
+            generateWeeklyDataForStudent(
+                user = currentUser,
+                historyList = historyList,
+                dayLabels = strings.weekDays
+            )
         }
     }
 
@@ -84,8 +95,14 @@ fun StudentProgressChart(
     val avgMinutes = totalMinutes / weeklyData.size
 
     val activeDifficulty = when {
-        currentUser.studentLevel.contains("Avançado", ignoreCase = true) -> DifficultyLevel.ADVANCED
-        currentUser.studentLevel.contains("Intermédio", ignoreCase = true) -> DifficultyLevel.INTERMEDIATE
+        currentUser.studentLevel.contains("Avançado", ignoreCase = true) ||
+            currentUser.studentLevel.contains("Advanced", ignoreCase = true) ||
+            currentUser.studentLevel.contains("Avancé", ignoreCase = true) ||
+            currentUser.studentLevel.contains("Avanzado", ignoreCase = true) -> DifficultyLevel.ADVANCED
+        currentUser.studentLevel.contains("Intermédio", ignoreCase = true) ||
+            currentUser.studentLevel.contains("Intermediate", ignoreCase = true) ||
+            currentUser.studentLevel.contains("Intermédiaire", ignoreCase = true) ||
+            currentUser.studentLevel.contains("Intermedio", ignoreCase = true) -> DifficultyLevel.INTERMEDIATE
         else -> DifficultyLevel.BEGINNER
     }
 
@@ -106,16 +123,15 @@ fun StudentProgressChart(
             ) {
                 Column {
                     Text(
-                        text = "PROGRESSO DE ${currentUser.name.uppercase()}",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Black,
-                        color = CaliNeonLime,
-                        letterSpacing = 1.sp
+                        text = strings.chartTitle,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CaliThemeOrange
                     )
                     Text(
-                        text = "Histórico Semanal Real",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
+                        text = strings.chartSubtitle,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Black,
                         color = CaliTextPrimary
                     )
                 }
@@ -130,13 +146,13 @@ fun StudentProgressChart(
                 ) {
                     ChartTypeButton(
                         icon = Icons.Default.BarChart,
-                        label = "Barras",
+                        label = strings.chartBars,
                         isSelected = selectedChartTab == 0,
                         onClick = { selectedChartTab = 0 }
                     )
                     ChartTypeButton(
                         icon = Icons.Default.ShowChart,
-                        label = "Linha",
+                        label = strings.chartLine,
                         isSelected = selectedChartTab == 1,
                         onClick = { selectedChartTab = 1 }
                     )
@@ -155,6 +171,25 @@ fun StudentProgressChart(
             }
 
             Spacer(modifier = Modifier.height(14.dp))
+
+            if (totalMinutes == 0) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(CaliSurfaceElevated)
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        text = strings.chartEmptyHint,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = CaliTextSecondary,
+                        lineHeight = 16.sp
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+            }
 
             // Resumo das Métricas Específicas do Aluno
             Row(
@@ -175,9 +210,9 @@ fun StudentProgressChart(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Total Semanal: ${totalMinutes}m",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        text = "${strings.chartTotalPrefix} ${totalMinutes}m",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
                         color = CaliTextPrimary
                     )
                 }
@@ -191,19 +226,19 @@ fun StudentProgressChart(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Média: ${avgMinutes}m / dia",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        text = "${strings.chartAvgPrefix} ${avgMinutes}m${strings.chartAvgSuffix}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
                         color = CaliTextSecondary
                     )
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = activeDifficulty.displayName,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(activeDifficulty.colorHex)
+                        text = strings.difficultyLabel(activeDifficulty),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Black,
+                        color = CaliThemeOrange
                     )
                 }
             }
@@ -212,64 +247,88 @@ fun StudentProgressChart(
 }
 
 /**
- * Constrói dinamicamente os 7 dias de progresso semanal com base no histórico do aluno
+ * Converte Calendar.DAY_OF_WEEK para índice 0..6 (Seg=0 .. Dom=6).
  */
-private fun generateWeeklyDataForStudent(
+internal fun dayOfWeekToMondayIndex(dayOfWeek: Int): Int = when (dayOfWeek) {
+    java.util.Calendar.MONDAY -> 0
+    java.util.Calendar.TUESDAY -> 1
+    java.util.Calendar.WEDNESDAY -> 2
+    java.util.Calendar.THURSDAY -> 3
+    java.util.Calendar.FRIDAY -> 4
+    java.util.Calendar.SATURDAY -> 5
+    java.util.Calendar.SUNDAY -> 6
+    else -> 0
+}
+
+/**
+ * Constrói os 7 dias de progresso com base estritamente no timestamp real de cada treino
+ * dentro da semana atual (Segunda-feira 00:00:00 até Domingo 23:59:59.999).
+ * Seg (0) = Segunda-feira
+ * Ter (1) = Terça-feira
+ * Qua (2) = Quarta-feira
+ * Qui (3) = Quinta-feira
+ * Sex (4) = Sexta-feira
+ * Sáb (5) = Sábado
+ * Dom (6) = Domingo
+ */
+internal fun generateWeeklyDataForStudent(
     user: UserProfile,
-    historyList: List<HistoryRecord>
+    historyList: List<HistoryRecord>,
+    nowMillis: Long = System.currentTimeMillis(),
+    timeZone: java.util.TimeZone = java.util.TimeZone.getDefault(),
+    dayLabels: List<String> = listOf("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom")
 ): List<DayTrainingData> {
-    val dayLabels = listOf("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom")
-    val level = when {
-        user.studentLevel.contains("Avançado", ignoreCase = true) -> DifficultyLevel.ADVANCED
-        user.studentLevel.contains("Intermédio", ignoreCase = true) -> DifficultyLevel.INTERMEDIATE
-        else -> DifficultyLevel.BEGINNER
+
+    if (historyList.isEmpty()) {
+        return dayLabels.map { DayTrainingData(it, 0, null, 0f) }
     }
 
-    // Se o aluno tiver histórico real gravado, distribuímos proporcionalmente pelos dias
-    val totalHistMin = historyList.sumOf { it.durationMinutes }
+    val todayCal = java.util.Calendar.getInstance(timeZone).apply {
+        timeInMillis = nowMillis
+    }
+    val todayIndex = dayOfWeekToMondayIndex(todayCal.get(java.util.Calendar.DAY_OF_WEEK))
 
-    return when {
-        // Aluno Avançado (ex: Gonçalo Ramos, Diogo Rocha)
-        level == DifficultyLevel.ADVANCED -> {
-            listOf(
-                DayTrainingData("Seg", historyList.getOrNull(0)?.durationMinutes ?: 60, DifficultyLevel.ADVANCED, 95f),
-                DayTrainingData("Ter", historyList.getOrNull(1)?.durationMinutes ?: 120, DifficultyLevel.ADVANCED, 98f),
-                DayTrainingData("Qua", 15, DifficultyLevel.ADVANCED, 75f),
-                DayTrainingData("Qui", historyList.getOrNull(2)?.durationMinutes ?: 60, DifficultyLevel.ADVANCED, 92f),
-                DayTrainingData("Sex", 0, null, 30f), // Dia de descanso (desce vermelho)
-                DayTrainingData("Sáb", 120, DifficultyLevel.ADVANCED, 99f), // Super treino 2h (sobe verde)
-                DayTrainingData("Dom", 45, DifficultyLevel.ADVANCED, 80f)
-            )
-        }
+    // Início exato da semana atual (Segunda-feira 00:00:00.000), independente de Locale
+    val weekStartCal = (todayCal.clone() as java.util.Calendar).apply {
+        set(java.util.Calendar.HOUR_OF_DAY, 0)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+        add(java.util.Calendar.DAY_OF_YEAR, -todayIndex)
+    }
+    val weekStartMillis = weekStartCal.timeInMillis
 
-        // Aluno Intermédio (ex: Tiago Mendes, Beatriz Costa)
-        level == DifficultyLevel.INTERMEDIATE -> {
-            listOf(
-                DayTrainingData("Seg", historyList.getOrNull(0)?.durationMinutes ?: 60, DifficultyLevel.INTERMEDIATE, 85f),
-                DayTrainingData("Ter", historyList.getOrNull(1)?.durationMinutes ?: 15, DifficultyLevel.INTERMEDIATE, 80f),
-                DayTrainingData("Qua", 0, null, 35f), // Descanso
-                DayTrainingData("Qui", historyList.getOrNull(2)?.durationMinutes ?: 30, DifficultyLevel.INTERMEDIATE, 88f),
-                DayTrainingData("Sex", 60, DifficultyLevel.INTERMEDIATE, 92f),
-                DayTrainingData("Sáb", 0, null, 30f), // Descanso
-                DayTrainingData("Dom", 15, DifficultyLevel.INTERMEDIATE, 70f)
-            )
-        }
+    // Fim exato da semana (Segunda-feira seguinte às 00:00:00.000, exclusivo)
+    val nextWeekStartCal = (weekStartCal.clone() as java.util.Calendar).apply {
+        add(java.util.Calendar.DAY_OF_YEAR, 7)
+    }
+    val nextWeekStartMillis = nextWeekStartCal.timeInMillis
 
-        // Aluno Iniciante (ex: Alexandre Silva, Marta Ferreira) ou Novo Utilizador
-        else -> {
-            val d1 = historyList.getOrNull(0)?.durationMinutes ?: 15
-            val d2 = historyList.getOrNull(1)?.durationMinutes ?: 5
-            val d3 = historyList.getOrNull(2)?.durationMinutes ?: 15
-            listOf(
-                DayTrainingData("Seg", d1, DifficultyLevel.BEGINNER, 78f),
-                DayTrainingData("Ter", 0, null, 25f), // Descanso
-                DayTrainingData("Qua", d2, DifficultyLevel.BEGINNER, 80f),
-                DayTrainingData("Qui", 0, null, 25f), // Descanso
-                DayTrainingData("Sex", d3, DifficultyLevel.BEGINNER, 85f),
-                DayTrainingData("Sáb", if (historyList.size > 3) 15 else 0, if (historyList.size > 3) DifficultyLevel.BEGINNER else null, if (historyList.size > 3) 80f else 30f),
-                DayTrainingData("Dom", 0, null, 25f)
-            )
+    val minutesPerDay = IntArray(7) { 0 }
+    val diffPerDay = Array<DifficultyLevel?>(7) { null }
+    val scorePerDay = FloatArray(7) { 0f }
+
+    val recCal = java.util.Calendar.getInstance(timeZone)
+    for (record in historyList) {
+        if (record.timestampMillis in weekStartMillis until nextWeekStartMillis && record.durationMinutes > 0) {
+            recCal.timeInMillis = record.timestampMillis
+            val dayIndex = dayOfWeekToMondayIndex(recCal.get(java.util.Calendar.DAY_OF_WEEK))
+            if (dayIndex in 0..6) {
+                minutesPerDay[dayIndex] += record.durationMinutes
+                diffPerDay[dayIndex] = record.difficulty
+                val score = (60f + (record.ratingStars * 8f)).coerceIn(50f, 100f)
+                scorePerDay[dayIndex] = maxOf(scorePerDay[dayIndex], score)
+            }
         }
+    }
+
+    return dayLabels.mapIndexed { index, label ->
+        DayTrainingData(
+            dayLabel = label,
+            minutes = minutesPerDay[index],
+            difficulty = diffPerDay[index],
+            performanceScore = scorePerDay[index]
+        )
     }
 }
 
@@ -292,15 +351,15 @@ private fun ChartTypeButton(
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = if (isSelected) Color(0xFF0F1115) else CaliTextSecondary,
+                tint = if (isSelected) Color.White else CaliTextSecondary,
                 modifier = Modifier.size(15.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = label,
-                fontSize = 11.sp,
-                fontWeight = if (isSelected) FontWeight.Black else FontWeight.Medium,
-                color = if (isSelected) Color(0xFF0F1115) else CaliTextSecondary
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (isSelected) Color.White else CaliTextSecondary
             )
         }
     }
@@ -313,6 +372,12 @@ private fun WeeklyBarChart(
 ) {
     // Escala máxima dinâmica baseada no maior treino (ex: até 120m / 2h)
     val maxMinutes = (weeklyData.maxOfOrNull { it.minutes } ?: 60).coerceAtLeast(60).toFloat()
+    val gridColor = CaliBorder.copy(alpha = 0.55f)
+    val columnTrackColor = CaliSurfaceCard
+    val emptyBarColor = CaliSurfaceElevated
+    val barOrangeColor = CaliThemeOrange
+    val barRedColor = CaliThemeRed
+    val barMidRedColor = CaliTextAccentRed
 
     Column(modifier = modifier.fillMaxWidth()) {
         Box(
@@ -330,8 +395,6 @@ private fun WeeklyBarChart(
                 val barWidth = (w / numDays) * 0.48f
                 val spacing = w / numDays
 
-                // Linhas de grelha horizontal subtis
-                val gridColor = Color(0xFF232A35)
                 listOf(0.25f, 0.5f, 0.75f, 1f).forEach { fraction ->
                     val y = h * (1f - fraction)
                     drawLine(
@@ -342,7 +405,6 @@ private fun WeeklyBarChart(
                     )
                 }
 
-                // Desenha cada barra
                 weeklyData.forEachIndexed { i, day ->
                     val barHeightFraction = if (day.minutes > 0) {
                         (day.minutes.toFloat() / maxMinutes).coerceIn(0.08f, 1f)
@@ -353,15 +415,14 @@ private fun WeeklyBarChart(
                     val y = h - barHeight
 
                     val barColor = when (day.difficulty) {
-                        DifficultyLevel.BEGINNER -> Color(0xFF22C55E)
-                        DifficultyLevel.INTERMEDIATE -> Color(0xFFF59E0B)
-                        DifficultyLevel.ADVANCED -> Color(0xFFEF4444)
-                        null -> Color(0xFF333B49) // Dia sem treino / descanso
+                        DifficultyLevel.BEGINNER -> barOrangeColor
+                        DifficultyLevel.INTERMEDIATE -> barMidRedColor
+                        DifficultyLevel.ADVANCED -> barRedColor
+                        null -> emptyBarColor
                     }
 
-                    // Fundo da coluna translúcido
                     drawRoundRect(
-                        color = Color(0xFF1E242E),
+                        color = columnTrackColor,
                         topLeft = Offset(x, 0f),
                         size = Size(barWidth, h),
                         cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
@@ -398,15 +459,15 @@ private fun WeeklyBarChart(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = if (day.minutes > 0) "${day.minutes}m" else "-",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (day.minutes > 0) CaliNeonLime else CaliTextMuted
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (day.minutes > 0) CaliTextPrimary else CaliTextMuted
                     )
                     Text(
                         text = day.dayLabel,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = CaliTextSecondary
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (day.minutes > 0) CaliThemeOrange else CaliTextSecondary
                     )
                 }
             }
@@ -419,6 +480,12 @@ private fun WeeklyLineTrendChart(
     weeklyData: List<DayTrainingData>,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalAppStrings.current
+    val gridColor = CaliBorder.copy(alpha = 0.55f)
+    val lineUpColor = CaliThemeRed
+    val lineDownColor = CaliThemeOrange
+    val nodeCenterColor = CaliSurfaceDark
+
     Column(modifier = modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier
@@ -434,8 +501,6 @@ private fun WeeklyLineTrendChart(
                 val numDays = weeklyData.size
                 val spacing = w / (numDays - 1)
 
-                // Linhas de grelha
-                val gridColor = Color(0xFF232A35)
                 for (j in 1..3) {
                     val y = h * (j / 4f)
                     drawLine(
@@ -446,7 +511,6 @@ private fun WeeklyLineTrendChart(
                     )
                 }
 
-                // Coordenadas de cada ponto
                 val points = weeklyData.mapIndexed { i, day ->
                     val x = i * spacing
                     val normScore = (day.performanceScore / 100f).coerceIn(0.1f, 0.95f)
@@ -454,14 +518,11 @@ private fun WeeklyLineTrendChart(
                     Offset(x, y)
                 }
 
-                // Desenha segmentos de linha individuais:
-                // Subir (y diminui) -> VERDE (treino positivo)
-                // Descer (y aumenta) -> VERMELHO (treino negativo / descanso)
                 for (i in 0 until points.size - 1) {
                     val p1 = points[i]
                     val p2 = points[i + 1]
                     val isRising = p2.y <= p1.y
-                    val segmentColor = if (isRising) Color(0xFF22C55E) else Color(0xFFEF4444)
+                    val segmentColor = if (isRising) lineUpColor else lineDownColor
 
                     drawLine(
                         color = segmentColor,
@@ -472,10 +533,9 @@ private fun WeeklyLineTrendChart(
                     )
                 }
 
-                // Desenha os nós circulares
                 points.forEachIndexed { i, pt ->
                     val isRisingFromPrev = if (i > 0) points[i].y <= points[i - 1].y else true
-                    val nodeColor = if (isRisingFromPrev) Color(0xFF22C55E) else Color(0xFFEF4444)
+                    val nodeColor = if (isRisingFromPrev) lineUpColor else lineDownColor
 
                     drawCircle(
                         color = nodeColor,
@@ -483,7 +543,7 @@ private fun WeeklyLineTrendChart(
                         center = pt
                     )
                     drawCircle(
-                        color = Color(0xFF0F1115),
+                        color = nodeCenterColor,
                         radius = 2.5.dp.toPx(),
                         center = pt
                     )
@@ -503,15 +563,15 @@ private fun WeeklyLineTrendChart(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = if (isUp) "▲" else "▼",
-                        fontSize = 9.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Black,
-                        color = if (isUp) Color(0xFF22C55E) else Color(0xFFEF4444)
+                        color = if (isUp) CaliThemeOrange else CaliTextMuted
                     )
                     Text(
                         text = day.dayLabel,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = CaliTextSecondary
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CaliTextPrimary
                     )
                 }
             }
@@ -519,7 +579,7 @@ private fun WeeklyLineTrendChart(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Guia explicativo da linha: Subir Verde / Descer Vermelho
+        // Guia explicativo da linha: Subir Vermelho / Descer Laranja
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
@@ -529,15 +589,15 @@ private fun WeeklyLineTrendChart(
                 Icon(
                     imageVector = Icons.Default.TrendingUp,
                     contentDescription = null,
-                    tint = Color(0xFF22C55E),
-                    modifier = Modifier.size(14.dp)
+                    tint = CaliTextAccentRed,
+                    modifier = Modifier.size(15.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "A Subir Verde: Treino Positivo (+)",
-                    fontSize = 10.sp,
+                    text = strings.chartTrendUp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF22C55E)
+                    color = CaliTextAccentRed
                 )
             }
 
@@ -547,15 +607,15 @@ private fun WeeklyLineTrendChart(
                 Icon(
                     imageVector = Icons.Default.TrendingDown,
                     contentDescription = null,
-                    tint = Color(0xFFEF4444),
-                    modifier = Modifier.size(14.dp)
+                    tint = CaliThemeOrange,
+                    modifier = Modifier.size(15.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "A Descer Vermelho: Descanso (-)",
-                    fontSize = 10.sp,
+                    text = strings.chartTrendDown,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFEF4444)
+                    color = CaliThemeOrange
                 )
             }
         }

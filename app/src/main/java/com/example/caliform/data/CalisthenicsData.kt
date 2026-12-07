@@ -11,129 +11,57 @@ import com.example.caliform.model.Workout
 
 object CalisthenicsData {
 
-    val sampleUsers = listOf(
-        UserProfile(
-            id = "user_1",
-            name = "Alexandre Silva",
-            email = "alexandre.calistenia@aluno.pt",
-            studentLevel = "Nível 1 • Aluno Iniciante",
-            avatarInitial = "A",
-            targetGoal = "Conseguir 15 flexões perfeitas e 5 elevações estritas",
-            currentStreakDays = 4,
-            totalWorkoutsCompleted = 12,
-            totalMinutesTrained = 195,
-            rankingPoints = 1450,
-            masteredExerciseIds = setOf("pushup_solo", "plank_solo", "squat_solo")
-        ),
-        UserProfile(
-            id = "user_2",
-            name = "Tiago Mendes",
-            email = "tiago.m@parque.pt",
-            studentLevel = "Nível 2 • Praticante Intermédio",
-            avatarInitial = "T",
-            targetGoal = "Dominar fundos nas barras de 1m e primeiro Muscle-Up",
-            currentStreakDays = 8,
-            totalWorkoutsCompleted = 38,
-            totalMinutesTrained = 740,
-            rankingPoints = 3820,
-            masteredExerciseIds = setOf(
-                "pushup_solo", "plank_solo", "squat_solo", "remada_barra_175",
-                "elevacoes_barra_225", "dips_paralelas_1m", "abdominais_banco"
-            )
-        ),
-        UserProfile(
-            id = "user_3",
-            name = "Gonçalo Ramos",
-            email = "goncalo.cali@elite.pt",
-            studentLevel = "Nível 3 • Atleta Avançado",
-            avatarInitial = "G",
-            targetGoal = "10s de Full Planche e Muscle-Up limpo sem balanço",
-            currentStreakDays = 15,
-            totalWorkoutsCompleted = 82,
-            totalMinutesTrained = 2100,
-            rankingPoints = 7890,
-            masteredExerciseIds = setOf(
-                "pushup_solo", "plank_solo", "squat_solo", "remada_barra_175",
-                "elevacoes_barra_225", "dips_paralelas_1m", "abdominais_banco",
-                "muscle_up_barra_225", "lsit_paralelas_1m", "pistol_squat"
-            )
-        ),
-        UserProfile(
-            id = "user_4",
-            name = "Marta Ferreira",
-            email = "marta.fit@aluno.pt",
-            studentLevel = "Nível 1 • Aluno Iniciante",
-            avatarInitial = "M",
-            targetGoal = "Fortalecimento do core e primeiras elevações na barra 1.75m",
-            currentStreakDays = 6,
-            totalWorkoutsCompleted = 18,
-            totalMinutesTrained = 270,
-            rankingPoints = 2100,
-            masteredExerciseIds = setOf("pushup_solo", "plank_solo")
-        ),
-        UserProfile(
-            id = "user_5",
-            name = "Beatriz Costa",
-            email = "beatriz.cali@parque.pt",
-            studentLevel = "Nível 2 • Praticante Intermédio",
-            avatarInitial = "B",
-            targetGoal = "L-Sit 20s nas barras de 1m e flexões arqueiro",
-            currentStreakDays = 11,
-            totalWorkoutsCompleted = 45,
-            totalMinutesTrained = 980,
-            rankingPoints = 4650,
-            masteredExerciseIds = setOf("pushup_solo", "dips_paralelas_1m", "abdominais_banco")
-        ),
-        UserProfile(
-            id = "user_6",
-            name = "Diogo Rocha",
-            email = "diogo.r@streetworkout.pt",
-            studentLevel = "Nível 3 • Atleta Avançado",
-            avatarInitial = "D",
-            targetGoal = "Front Lever e 10 Muscle-ups consecutivos",
-            currentStreakDays = 19,
-            totalWorkoutsCompleted = 95,
-            totalMinutesTrained = 2650,
-            rankingPoints = 9400,
-            masteredExerciseIds = setOf("muscle_up_barra_225", "pistol_squat", "dips_paralelas_1m")
-        )
+    fun createDefaultEmptyUser(): UserProfile = UserProfile(
+        id = "athlete_empty",
+        name = "Novo Aluno",
+        email = "",
+        studentLevel = "Nível 1 • Aluno Iniciante",
+        avatarInitial = "A",
+        targetGoal = "Dominar as bases do parque de calistenia",
+        currentStreakDays = 0,
+        totalWorkoutsCompleted = 0,
+        totalMinutesTrained = 0,
+        rankingPoints = 0,
+        masteredExerciseIds = emptySet(),
+        miniFichaConcluida = false
     )
+
+    val sampleUsers: List<UserProfile> = emptyList()
 
     val exercises = listOf(
         // ================= BARRA 1.75M & SOLO (INICIANTE) =================
         Exercise(
             id = "remada_barra_175",
             title = "Remada Australiana na Barra 1.75m",
-            subtitle = "Puxada horizontal na barra baixa para construir costas e preparar elevações",
+            subtitle = "Puxada horizontal para costas na barra baixa",
             difficulty = DifficultyLevel.BEGINNER,
             bodyArea = BodyArea.UPPER_BODY,
-            targetRepsOrHold = "3 séries x 8-12 repetições",
+            targetRepsOrHold = "3x 8-12 reps",
             equipmentNeeded = listOf(Equipment.BARRA_175),
-            primaryMuscles = listOf("Grande Dorsal", "Rombóides", "Trapézio Médio"),
-            secondaryMuscles = listOf("Bíceps", "Deltoide Posterior", "Core"),
+            primaryMuscles = listOf("Grande Dorsal", "Rombóides", "Trapézio"),
+            secondaryMuscles = listOf("Bíceps", "Ombros", "Core"),
             setupSteps = listOf(
-                "Posiciona-te debaixo da barra de 1.75m, segurando com as mãos à largura dos ombros.",
-                "Caminha com os pés para a frente até o corpo formar uma linha reta diagonal dos calcanhares à cabeça.",
-                "Mantém os braços estendidos e ativa o abdómen e os glúteos."
+                "Debaixo da barra 1.75m, mãos à largura dos ombros.",
+                "Pés à frente até o corpo formar linha diagonal reta.",
+                "Braços esticados, abdómen e glúteos firmes."
             ),
             executionSteps = listOf(
-                "Inicia o movimento juntando as omoplatas (retração escapular).",
-                "Puxa o peito em direção à barra de 1.75m, puxando os cotovelos para trás.",
-                "Toca com a parte superior do peito na barra e pausa por 1 segundo.",
-                "Desce de forma controlada até estender completamente os braços."
+                "Junta as omoplatas para iniciar.",
+                "Puxa o peito até à barra 1.75m, cotovelos atrás.",
+                "Pausa 1s no topo e desce devagar."
             ),
             formCues = listOf(
-                "Não deixes a anca descer; o corpo deve mover-se como uma tábua rígida.",
-                "Pensa em puxar os cotovelos para trás e esmagar uma noz entre as omoplatas.",
-                "Para tornar mais fácil, recua ligeiramente os pés; para dificultar, avança mais os pés."
+                "Mantém o corpo reto sem baixar a anca.",
+                "Puxa pelos cotovelos, não pelos punhos.",
+                "Recua os pés para facilitar; avança para dificultar."
             ),
             commonMistakes = listOf(
-                "Impulsionar com a anca para ajudar a subir.",
-                "Não esticar os braços totalmente no fundo da repetição.",
-                "Encolher os ombros junto às orelhas."
+                "Dar balanço com a anca.",
+                "Não esticar os braços no fundo.",
+                "Subir os ombros às orelhas."
             ),
-            breathingTip = "Expira enquanto o peito sobe até à barra; inspira ao descer com calma.",
-            progressionStep = "Passo 1 da Progressão de Puxadas",
+            breathingTip = "Expira a subir; inspira a descer.",
+            progressionStep = "Passo 1: Puxadas",
             previousProgression = null,
             nextProgression = "elevacoes_barra_225",
             visualType = "pullup"
@@ -141,34 +69,33 @@ object CalisthenicsData {
         Exercise(
             id = "flexao_barra_175",
             title = "Flexão Inclinada na Barra 1.75m",
-            subtitle = "Empurre horizontal com peso reduzido para iniciantes aprenderem a técnica de flexão",
+            subtitle = "Empurre inclinado para ganhar técnica de flexão",
             difficulty = DifficultyLevel.BEGINNER,
             bodyArea = BodyArea.UPPER_BODY,
-            targetRepsOrHold = "3 séries x 10-15 repetições",
+            targetRepsOrHold = "3x 10-15 reps",
             equipmentNeeded = listOf(Equipment.BARRA_175),
-            primaryMuscles = listOf("Peitoral Maior", "Tríceps"),
-            secondaryMuscles = listOf("Deltoide Anterior", "Abdómen"),
+            primaryMuscles = listOf("Peitoral", "Tríceps"),
+            secondaryMuscles = listOf("Ombro Anterior", "Abdómen"),
             setupSteps = listOf(
-                "Coloca as mãos na barra de 1.75m com afastamento ligeiramente superior aos ombros.",
-                "Afasta os pés para trás formando uma prancha firme.",
-                "Aperta os glúteos e recolhe o umbigo para estabilizar a bacia."
+                "Mãos na barra 1.75m, pouco acima dos ombros.",
+                "Pés atrás em prancha reta e firme.",
+                "Contrai glúteos e abdómen."
             ),
             executionSteps = listOf(
-                "Dobra os cotovelos para trás a cerca de 45 graus, baixando o peito até tocar na barra.",
-                "Pausa 1 segundo em contacto com a barra sem apoiar o peso de forma frouxa.",
-                "Empurra a barra com força esticando os braços e empurrando as costas no topo."
+                "Desce o peito à barra, cotovelos a 45° para trás.",
+                "Pausa 1s junto à barra com controlo.",
+                "Empurra com força até esticar os braços."
             ),
             formCues = listOf(
-                "Cotovelos apontam para trás em diagonal, nunca abertos em forma de 'T'.",
-                "Não deixes a cabeça cair antes do peito.",
-                "Mantém todo o corpo em linha reta."
+                "Cotovelos a 45°, nunca abertos em T.",
+                "Corpo alinhado da cabeça aos calcanhares."
             ),
             commonMistakes = listOf(
-                "Lombar curvada ou anca caída.",
-                "Afastar demasiado os cotovelos gerando pressão desnecessária no ombro."
+                "Deixar a anca cair ou curvar a lombar.",
+                "Abrir demasiado os cotovelos."
             ),
-            breathingTip = "Inspira ao descer até à barra; expira ao empurrar para a posição inicial.",
-            progressionStep = "Passo 1 da Progressão de Empurre",
+            breathingTip = "Inspira a descer; expira a empurrar.",
+            progressionStep = "Passo 1: Empurre",
             previousProgression = null,
             nextProgression = "pushup_solo",
             visualType = "pushup"
@@ -176,34 +103,32 @@ object CalisthenicsData {
         Exercise(
             id = "pushup_solo",
             title = "Flexão de Braços no Solo",
-            subtitle = "A flexão clássica de calistenia para desenvolvimento de peito, tríceps e estabilidade",
+            subtitle = "Base clássica de peito, tríceps e estabilidade",
             difficulty = DifficultyLevel.BEGINNER,
             bodyArea = BodyArea.UPPER_BODY,
-            targetRepsOrHold = "3-4 séries x 10-15 repetições",
+            targetRepsOrHold = "3-4x 10-15 reps",
             equipmentNeeded = listOf(Equipment.SOLO),
-            primaryMuscles = listOf("Peitoral Maior", "Tríceps", "Deltoide Anterior"),
-            secondaryMuscles = listOf("Serrátil Anterior", "Reto Abdominal", "Glúteos"),
+            primaryMuscles = listOf("Peitoral", "Tríceps", "Ombro Anterior"),
+            secondaryMuscles = listOf("Serrátil", "Abdómen", "Glúteos"),
             setupSteps = listOf(
-                "Mãos no chão à largura dos ombros, dedos ligeiramente abertos para aderência.",
-                "Corpo em linha reta dos calcanhares à nuca, pés juntos.",
-                "Empurra o chão para afastar as omoplatas (protração escapular)."
+                "Mãos no chão à largura dos ombros, dedos abertos.",
+                "Corpo reto, pés juntos e ombros firmes."
             ),
             executionSteps = listOf(
-                "Desce o corpo controladamente em 2 segundos até o peito ficar a 2 cm do chão.",
-                "Os cotovelos devem viajar a 45 graus do tronco.",
-                "Empurra o chão vigorosamente estendendo os cotovelos por completo."
+                "Desce em 2s até ao peito ficar a 2 cm do chão.",
+                "Cotovelos a 45° junto ao tronco.",
+                "Empurra o chão até esticar os braços."
             ),
             formCues = listOf(
-                "Aperta as nádegas e o abdómen; o teu corpo é uma prancha única.",
-                "Gira as mãos como se quisesses abrir uma tampa de frasco no chão (torque externo).",
-                "Toca com o esterno primeiro, não com a barriga."
+                "Glúteos e abdómen contraídos o tempo todo.",
+                "Toca primeiro com o peito, não com a barriga."
             ),
             commonMistakes = listOf(
-                "Deixar a barriga tocar no chão antes do peito.",
-                "Meias repetições sem amplitude total."
+                "Baixar a barriga antes do peito.",
+                "Fazer meias repetições."
             ),
-            breathingTip = "Inspira na descida; expira com força na subida.",
-            progressionStep = "Passo 2 da Progressão de Empurre",
+            breathingTip = "Inspira a descer; expira a subir.",
+            progressionStep = "Passo 2: Empurre",
             previousProgression = "flexao_barra_175",
             nextProgression = "dips_paralelas_1m",
             visualType = "pushup"
@@ -212,105 +137,99 @@ object CalisthenicsData {
         // ================= BANCO DE ABDOMINAIS =================
         Exercise(
             id = "abdominais_banco",
-            title = "Elevação de Tronco no Banco de Abdominais",
-            subtitle = "Trabalho profundo na cama/banco de abdominais aproveitando a inclinação",
+            title = "Elevação de Tronco no Banco",
+            subtitle = "Abdominais no banco inclinado sem puxar o pescoço",
             difficulty = DifficultyLevel.BEGINNER,
             bodyArea = BodyArea.CORE,
-            targetRepsOrHold = "3 séries x 12-15 repetições",
+            targetRepsOrHold = "3x 12-15 reps",
             equipmentNeeded = listOf(Equipment.BANCO_ABDOMINAIS),
             primaryMuscles = listOf("Reto Abdominal", "Oblíquos"),
-            secondaryMuscles = listOf("Flexores da Anca", "Transverso"),
+            secondaryMuscles = listOf("Flexores da Anca", "Core"),
             setupSteps = listOf(
-                "Deita-te no banco inclinado/cama de abdominais fixando os pés ou pernas no suporte superior.",
-                "Mãos cruzadas no peito ou nas têmporas (sem puxar o pescoço).",
-                "Enrola a coluna ligeiramente para manter o abdómen já sob tensão."
+                "Deita-te no banco inclinado com os pés fixos.",
+                "Mãos no peito ou têmporas (sem puxar a cabeça)."
             ),
             executionSteps = listOf(
-                "Contrai o abdómen enrolando a coluna vértebra a vértebra até subir o tronco.",
-                "No topo, aperta o abdómen intensamente durante 1 segundo.",
-                "Desce de forma lenta e controlada sem deixar o tronco bater com força no banco."
+                "Enrola a coluna e contrai o abdómen ao subir.",
+                "Aperta 1s no topo.",
+                "Desce devagar sem bater no banco."
             ),
             formCues = listOf(
-                "Enrola o abdómen como um tapete, não subas como uma tábua reta para não puxar apenas a anca.",
-                "Mantém o queixo afastado do peito (espaço de uma maçã).",
-                "Evita usar balanço dos braços."
+                "Enrola o tronco; evita subir com as costas rígidas.",
+                "Queixo afastado do peito, sem balanço."
             ),
             commonMistakes = listOf(
-                "Puxar a cabeça com as mãos forçando a cervical.",
-                "Subir de forma balística descolando a lombar com golpe."
+                "Puxar o pescoço com as mãos.",
+                "Subir com impulso rápido."
             ),
-            breathingTip = "Expira na subida enquanto enrolas o tronco; inspira ao descer pelo banco.",
-            progressionStep = "Treino de Abdominais no Equipamento Específico",
+            breathingTip = "Expira ao enrolar para cima; inspira a descer.",
+            progressionStep = "Passo 1: Core no Banco",
             previousProgression = null,
             nextProgression = "elevacao_pernas_banco",
             visualType = "lsit"
         ),
         Exercise(
             id = "elevacao_pernas_banco",
-            title = "Elevação de Pernas no Banco de Abdominais",
-            subtitle = "Deitado na cama de abdominais com pegada na parte superior, focando a zona inferior do abdómen",
+            title = "Elevação de Pernas no Banco",
+            subtitle = "Foco no abdómen inferior no banco inclinado",
             difficulty = DifficultyLevel.INTERMEDIATE,
             bodyArea = BodyArea.CORE,
-            targetRepsOrHold = "3 séries x 10-12 repetições",
+            targetRepsOrHold = "3x 10-12 reps",
             equipmentNeeded = listOf(Equipment.BANCO_ABDOMINAIS),
-            primaryMuscles = listOf("Reto Abdominal Inferior", "Iliopsoas"),
+            primaryMuscles = listOf("Abdómen Inferior", "Iliopsoas"),
             secondaryMuscles = listOf("Oblíquos", "Quadríceps"),
             setupSteps = listOf(
-                "Deita-te na cama/banco de abdominais segurando firme a barra ou pega por trás da cabeça.",
-                "Estica as pernas para a frente mantendo os pés juntos.",
-                "Pressiona a zona lombar contra o banco."
+                "Deita-te no banco e segura a barra atrás da cabeça.",
+                "Pernas esticadas juntas; lombar colada ao banco."
             ),
             executionSteps = listOf(
-                "Eleva as pernas esticadas até formarem um ângulo de 90 graus com o banco.",
-                "No topo, eleva a bacia ligeiramente para fora do banco (curvando a pélvis para o teto).",
-                "Desce as pernas de forma suave sem deixar os calcanhares descansarem no fundo."
+                "Sobe as pernas esticadas até 90°.",
+                "No topo, eleva ligeiramente a bacia do banco.",
+                "Desce em 3s sem pousar os pés no fundo."
             ),
             formCues = listOf(
-                "A elevação da bacia no topo é o segredo para ativar o abdómen e não apenas a coxa.",
-                "Desce em 3 segundos sem balanço.",
-                "Se for difícil, começa com os joelhos fletidos (tuck)."
+                "Subir a bacia no topo ativa o abdómen inferior.",
+                "Dobra os joelhos se precisar de facilitar."
             ),
             commonMistakes = listOf(
-                "Arquear a lombar tirando-a do banco ao descer as pernas.",
-                "Usar balanço rápido dos pés."
+                "Descolar e arquear a lombar ao descer.",
+                "Balançar os pés rapidamente."
             ),
-            breathingTip = "Expira ao elevar as pernas e a bacia; inspira ao descer lentamente.",
-            progressionStep = "Nível 2 de Abdominais no Banco",
+            breathingTip = "Expira a subir; inspira na descida lenta.",
+            progressionStep = "Passo 2: Core no Banco",
             previousProgression = "abdominais_banco",
             nextProgression = "dragon_flag_banco",
             visualType = "lsit"
         ),
         Exercise(
             id = "dragon_flag_banco",
-            title = "Dragon Flag no Banco de Abdominais",
-            subtitle = "O lendário exercício de Bruce Lee executado segurando a barra superior da cama de treino",
+            title = "Dragon Flag no Banco",
+            subtitle = "Descida e subida de corpo inteiro no banco",
             difficulty = DifficultyLevel.ADVANCED,
             bodyArea = BodyArea.CORE,
-            targetRepsOrHold = "3 séries x 5-8 repetições ou negativas",
+            targetRepsOrHold = "3x 5-8 reps",
             equipmentNeeded = listOf(Equipment.BANCO_ABDOMINAIS),
-            primaryMuscles = listOf("Reto Abdominal Completo", "Dorsais"),
+            primaryMuscles = listOf("Abdómen Completo", "Dorsais"),
             secondaryMuscles = listOf("Glúteos", "Isquiotibiais", "Tríceps"),
             setupSteps = listOf(
-                "Deita-te no banco segurando com firmeza os apoios ou a barra superior atrás da cabeça.",
-                "Rola o peso para a parte superior das costas e ombros, elevando o corpo na vertical.",
-                "Alinha o corpo como um mastro reto: pés, anca e tronco numa linha só."
+                "Segura com firmeza a barra superior atrás da cabeça.",
+                "Sobe o corpo na vertical apoiado só nos ombros."
             ),
             executionSteps = listOf(
-                "Baixa todo o corpo em bloco reto em direção ao banco sem dobrar a anca.",
-                "Apenas as omoplatas tocam no banco.",
-                "Para quando o corpo estiver a poucos centímetros do banco e sobe de novo usando a força do core."
+                "Desce o corpo inteiro reto como um bloco, sem dobrar a anca.",
+                "Só as omoplatas tocam no banco.",
+                "Para perto do banco e sobe pelo core."
             ),
             formCues = listOf(
-                "Não dobres a cintura; o teu corpo tem de permanecer como uma barra de ferro.",
-                "Aperta os glúteos com máxima intensidade.",
-                "Se for demasiado exigente, faz apenas a descida negativa de 5 segundos."
+                "Corpo rígido dos pés aos ombros, glúteos apertados.",
+                "Começa por descidas lentas de 5s se necessário."
             ),
             commonMistakes = listOf(
-                "Fletir a anca tornando o exercício numa mera elevação de pernas.",
-                "Desabar com a lombar no banco."
+                "Dobrar a anca durante o movimento.",
+                "Deixar a lombar cair no banco."
             ),
-            breathingTip = "Inspira a descer, expira ao subir com contração máxima abdominal.",
-            progressionStep = "Domínio Supremo de Core no Banco",
+            breathingTip = "Inspira a descer; expira forte a subir.",
+            progressionStep = "Mestre: Core no Banco",
             previousProgression = "elevacao_pernas_banco",
             nextProgression = null,
             visualType = "lsit"
@@ -319,105 +238,99 @@ object CalisthenicsData {
         // ================= BARRAS PARALELAS 1M =================
         Exercise(
             id = "suporte_paralelas_1m",
-            title = "Apoio Estático nas Barras Paralelas de 1m",
-            subtitle = "Sustentação do peso corporal com braços esticados para habituar pulsos e ombros",
+            title = "Apoio nas Paralelas de 1m",
+            subtitle = "Sustentação estática para pulsos e ombros",
             difficulty = DifficultyLevel.BEGINNER,
             bodyArea = BodyArea.UPPER_BODY,
-            targetRepsOrHold = "3 séries x 20-30 segundos de apoio",
+            targetRepsOrHold = "3x 20-30s",
             equipmentNeeded = listOf(Equipment.PARALELAS_1M),
-            primaryMuscles = listOf("Tríceps", "Depressores do Ombro", "Peitoral"),
+            primaryMuscles = listOf("Tríceps", "Ombros", "Peitoral"),
             secondaryMuscles = listOf("Antebraços", "Core"),
             setupSteps = listOf(
-                "Sobe para o meio das duas barras paralelas de 1m, uma mão em cada barra.",
-                "Estica completamente os braços suportando o teu peso.",
-                "Afasta os ombros das orelhas, empurrando as barras para baixo."
+                "Sobe para as barras paralelas de 1m com braços esticados.",
+                "Empurra as barras para baixo, ombros longe das orelhas."
             ),
             executionSteps = listOf(
-                "Mantém o peito aberto e as pernas esticadas ligeiramente à frente.",
-                "Não deixes os ombros subirem em direção ao pescoço.",
-                "Sustenta a respiração controlada durante o tempo estipulado."
+                "Peito aberto, pernas juntas e retas.",
+                "Mantém os ombros sempre empurrados para baixo.",
+                "Aguenta o tempo com postura firme."
             ),
             formCues = listOf(
-                "Ombros empurrados para baixo com força constante.",
-                "Cotovelos totalmente bloqueados em extensão segura.",
+                "Cotovelos bloqueados, ombros descidos.",
                 "Olhar fixo em frente."
             ),
             commonMistakes = listOf(
-                "Deixar a cabeça afundar entre os ombros.",
-                "Fletir ligeiramente os cotovelos perdendo o suporte ósseo."
+                "Afundar o pescoço entre os ombros.",
+                "Dobrar os cotovelos."
             ),
-            breathingTip = "Respirações curtas e controladas pelo nariz mantendo o abdómen firme.",
-            progressionStep = "Base para Fundos nas Paralelas",
+            breathingTip = "Respira curto e calmo pelo nariz.",
+            progressionStep = "Passo 1: Paralelas",
             previousProgression = null,
             nextProgression = "dips_paralelas_1m",
             visualType = "dip"
         ),
         Exercise(
             id = "dips_paralelas_1m",
-            title = "Fundos (Dips) nas Barras Paralelas de 1m",
-            subtitle = "O melhor exercício calisténico para construir peito inferior, tríceps e força de empurre vertical",
+            title = "Fundos (Dips) nas Paralelas 1m",
+            subtitle = "Peito inferior, tríceps e força de empurre vertical",
             difficulty = DifficultyLevel.INTERMEDIATE,
             bodyArea = BodyArea.UPPER_BODY,
-            targetRepsOrHold = "3-4 séries x 8-12 repetições",
+            targetRepsOrHold = "3-4x 8-12 reps",
             equipmentNeeded = listOf(Equipment.PARALELAS_1M),
-            primaryMuscles = listOf("Tríceps Braquial", "Peitoral Maior", "Deltoide Anterior"),
-            secondaryMuscles = listOf("Grande Dorsal", "Serrátil Anterior"),
+            primaryMuscles = listOf("Tríceps", "Peitoral", "Ombro Anterior"),
+            secondaryMuscles = listOf("Grande Dorsal", "Serrátil"),
             setupSteps = listOf(
-                "Assume a posição de apoio no topo das barras paralelas de 1m.",
-                "Inclina o tronco ligeiramente para a frente para recrutar mais o peito.",
-                "Cruza os tornozelos ou mantém as pernas juntas esticadas."
+                "Apoia-te no topo das paralelas de 1m.",
+                "Inclina ligeiramente o tronco à frente e firma as pernas."
             ),
             executionSteps = listOf(
-                "Dobra os braços deixando o corpo descer até os cotovelos formarem um ângulo de 90 graus.",
-                "Os cotovelos devem viajar para trás, sem abrir para fora.",
-                "Pausa brevemente em paralelo e empurra com vigor até bloquear de novo os braços."
+                "Desce controladamente até os cotovelos fazerem 90°.",
+                "Mantém os cotovelos apontados para trás.",
+                "Empurra até esticar os braços no topo."
             ),
             formCues = listOf(
-                "Nunca deixes os ombros colapsarem junto às orelhas.",
-                "Cotovelos apontam sempre para trás, paralelos entre si.",
-                "Desce até ao ângulo de 90° para proteger a cápsula articular do ombro."
+                "Ombros longe das orelhas; cotovelos paralelos.",
+                "Respeita o ângulo de 90° para proteger o ombro."
             ),
             commonMistakes = listOf(
-                "Cair rápido demais sem controlar a descida.",
-                "Balançar o corpo para a frente e para trás para ganhar balanço."
+                "Descer rápido sem controlo.",
+                "Balançar o corpo."
             ),
-            breathingTip = "Inspira ao descer; solta o ar com determinação ao empurrar no topo.",
-            progressionStep = "Força Fundamental de Paralelas",
+            breathingTip = "Inspira a descer; expira ao empurrar.",
+            progressionStep = "Passo 2: Paralelas",
             previousProgression = "suporte_paralelas_1m",
             nextProgression = "lsit_paralelas_1m",
             visualType = "dip"
         ),
         Exercise(
             id = "lsit_paralelas_1m",
-            title = "L-Sit nas Barras Paralelas de 1m",
-            subtitle = "Sustentação isométrica em 'L' com pernas a 90 graus: compressão pura de core e tríceps",
+            title = "L-Sit nas Paralelas de 1m",
+            subtitle = "Sustentação em L a 90° de core e tríceps",
             difficulty = DifficultyLevel.ADVANCED,
             bodyArea = BodyArea.CORE,
-            targetRepsOrHold = "4 séries x 15-20 segundos de sustentação",
+            targetRepsOrHold = "4x 15-20s",
             equipmentNeeded = listOf(Equipment.PARALELAS_1M),
-            primaryMuscles = listOf("Reto Abdominal", "Flexores da Anca", "Tríceps"),
-            secondaryMuscles = listOf("Quadríceps", "Depressores da Omoplata"),
+            primaryMuscles = listOf("Abdómen", "Flexores da Anca", "Tríceps"),
+            secondaryMuscles = listOf("Quadríceps", "Ombros"),
             setupSteps = listOf(
-                "No topo das barras de 1m, empurra com força os ombros para baixo.",
-                "Puxa os joelhos ao peito e em seguida estende as pernas retas para a frente.",
-                "Trava os joelhos com a força das coxas."
+                "Empurra as paralelas de 1m para baixo com ombros descidos.",
+                "Estica as pernas à frente com joelhos bem travados."
             ),
             executionSteps = listOf(
-                "Mantém as pernas paralelas ao chão, formando um 'L' de 90 graus com o tronco.",
-                "Aponta as pontas dos pés para a frente.",
-                "Aguenta o tempo sem deixar as pernas caírem abaixo da linha das barras."
+                "Sustenta as pernas paralelas ao chão em ângulo de 90°.",
+                "Aponta as pontas dos pés à frente.",
+                "Não deixes as pernas cair."
             ),
             formCues = listOf(
-                "Aperta os quadríceps com força máxima para as pernas não dobrarem.",
-                "Empurra as barras para o chão com os braços 100% esticados.",
-                "Se não aguentares esticado, mantém os joelhos dobrados a 90° (Tuck L-Sit)."
+                "Braços 100% esticados e coxas contraídas.",
+                "Dobra os joelhos (Tuck L-Sit) se precisares."
             ),
             commonMistakes = listOf(
                 "Dobrar os cotovelos.",
-                "Deixar os pés caírem em direção ao chão."
+                "Baixar os pés abaixo das barras."
             ),
-            breathingTip = "Respirações curtas sem deixar o peito descer.",
-            progressionStep = "Domínio de Força Isométrica nas Paralelas",
+            breathingTip = "Respira curto mantendo o peito alto.",
+            progressionStep = "Mestre: Paralelas",
             previousProgression = "dips_paralelas_1m",
             nextProgression = null,
             visualType = "lsit"
@@ -426,105 +339,99 @@ object CalisthenicsData {
         // ================= BARRA 2.25M (ALTA) =================
         Exercise(
             id = "elevacoes_barra_225",
-            title = "Elevações Estritas na Barra Alta (2.25m)",
-            subtitle = "O rei dos exercícios de calistenia: puxada vertical estrita da suspensão até ao queixo",
+            title = "Elevações na Barra Alta (2.25m)",
+            subtitle = "Puxada vertical estrita da suspensão ao queixo",
             difficulty = DifficultyLevel.INTERMEDIATE,
             bodyArea = BodyArea.UPPER_BODY,
-            targetRepsOrHold = "3-4 séries x 6-10 repetições",
+            targetRepsOrHold = "3-4x 6-10 reps",
             equipmentNeeded = listOf(Equipment.BARRA_225),
             primaryMuscles = listOf("Grande Dorsal", "Bíceps", "Redondo Maior"),
-            secondaryMuscles = listOf("Trapézio", "Braquiorradial", "Core"),
+            secondaryMuscles = listOf("Trapézio", "Antebraços", "Core"),
             setupSteps = listOf(
-                "Segura na barra alta de 2.25m com pegada pronada (palmas para fora) ligeiramente mais larga que os ombros.",
-                "Começa em suspensão ativa: ombros afastados das orelhas, pernas esticadas e pés juntos.",
-                "Zero balanço corporal antes de iniciar."
+                "Segura a barra 2.25m, palmas para fora à largura dos ombros.",
+                "Suspensão ativa: ombros longe das orelhas, corpo parado."
             ),
             executionSteps = listOf(
-                "Puxa os cotovelos em direção à cintura elevando o corpo de forma contínua.",
-                "Leva o peito em direção à barra até o queixo passar nitidamente por cima dela.",
-                "Pausa 0.5s no topo com controlo.",
-                "Desce em 2-3 segundos até à suspensão completa antes da próxima repetição."
+                "Puxa os cotovelos para baixo levando o peito à barra.",
+                "Passa o queixo por cima da barra e pausa 0.5s.",
+                "Desce em 2-3s até esticar totalmente os braços."
             ),
             formCues = listOf(
-                "Pensa em levar o peito à barra, e não apenas esticar o pescoço.",
-                "Sem pontapés ou balanços: pura disciplina estrita de calistenia.",
-                "Ativa as omoplatas antes de dobrar os cotovelos."
+                "Leva o peito à barra sem balançar os joelhos.",
+                "Ativa as omoplatas antes de dobrar os braços."
             ),
             commonMistakes = listOf(
-                "Balançar com os joelhos para ganhar impulso (kipping).",
-                "Descer a cair rápido sem controlar a fase excêntrica."
+                "Usar balanço das pernas (kipping).",
+                "Descer a cair sem controlo."
             ),
-            breathingTip = "Expira na subida vigorosa; inspira com calma ao regressar à suspensão.",
-            progressionStep = "Passo 2 da Progressão de Puxadas",
+            breathingTip = "Expira a subir; inspira a descer.",
+            progressionStep = "Passo 2: Puxadas",
             previousProgression = "remada_barra_175",
             nextProgression = "muscle_up_barra_225",
             visualType = "pullup"
         ),
         Exercise(
             id = "elevacao_pernas_barra_225",
-            title = "Elevação de Pernas em Suspensão na Barra 2.25m",
-            subtitle = "Trabalho de abdómen e descompressão lombar pendurado na barra alta",
+            title = "Elevação de Pernas na Barra 2.25m",
+            subtitle = "Abdómen forte pendurado na barra alta",
             difficulty = DifficultyLevel.INTERMEDIATE,
             bodyArea = BodyArea.CORE,
-            targetRepsOrHold = "3 séries x 8-12 repetições",
+            targetRepsOrHold = "3x 8-12 reps",
             equipmentNeeded = listOf(Equipment.BARRA_225),
             primaryMuscles = listOf("Reto Abdominal", "Flexores da Anca"),
-            secondaryMuscles = listOf("Antebraços (Pegada)", "Dorsais"),
+            secondaryMuscles = listOf("Antebraços", "Dorsais"),
             setupSteps = listOf(
-                "Pendura-te na barra de 2.25m com os braços esticados e ombros ativos.",
-                "Garante que o corpo está imóvel sem balançar.",
-                "Pernas totalmente esticadas com as pontas dos pés estendidas."
+                "Pendura-te na barra 2.25m com braços esticados e corpo parado.",
+                "Pernas esticadas e pés juntos."
             ),
             executionSteps = listOf(
-                "Enrola a bacia para a frente enquanto sobes as pernas esticadas.",
-                "Leva os pés até à linha da anca (90 graus) ou até tocarem na barra.",
-                "Pausa 1 segundo e desce em 3 segundos controlando a inércia."
+                "Enrola a bacia para cima ao elevar as pernas.",
+                "Sobe os pés até 90° ou até à barra.",
+                "Pausa 1s e desce em 3s sem balanço."
             ),
             formCues = listOf(
-                "Empurra a barra para a frente com os dorsais para travar qualquer balanço.",
-                "Enrola a bacia em direção às costelas; não limites o movimento a mover a coxa."
+                "Pressiona a barra à frente com os dorsais para não balançar.",
+                "Enrola a bacia em direção às costelas."
             ),
             commonMistakes = listOf(
-                "Balançar o corpo como um pêndulo.",
-                "Deixar as pernas caírem de repente sem resistência."
+                "Balançar o corpo para a frente e trás.",
+                "Deixar cair as pernas depressa."
             ),
-            breathingTip = "Expira com força quando as pernas sobem; inspira na descida suave.",
-            progressionStep = "Core Vertical em Suspensão",
+            breathingTip = "Expira ao elevar; inspira na descida suave.",
+            progressionStep = "Core na Barra Alta",
             previousProgression = "elevacao_pernas_banco",
             nextProgression = null,
             visualType = "pullup"
         ),
         Exercise(
             id = "muscle_up_barra_225",
-            title = "Muscle-Up Estrito na Barra Alta (2.25m)",
-            subtitle = "A transição definitiva da calistenia: puxar o corpo acima da barra alta num único movimento contínuo",
+            title = "Muscle-Up na Barra Alta (2.25m)",
+            subtitle = "Puxada explosiva e transição acima da barra",
             difficulty = DifficultyLevel.ADVANCED,
             bodyArea = BodyArea.FULL_BODY_SKILLS,
-            targetRepsOrHold = "3-4 séries x 3-6 repetições",
+            targetRepsOrHold = "3-4x 3-6 reps",
             equipmentNeeded = listOf(Equipment.BARRA_225),
-            primaryMuscles = listOf("Grande Dorsal", "Peitoral", "Tríceps", "Ombros"),
-            secondaryMuscles = listOf("Antebraços", "Core", "Flexores da Anca"),
+            primaryMuscles = listOf("Dorsais", "Peitoral", "Tríceps", "Ombros"),
+            secondaryMuscles = listOf("Antebraços", "Core", "Anca"),
             setupSteps = listOf(
-                "Grip na barra alta de 2.25m com pegada ligeiramente mais profunda (palmas por cima).",
-                "Corpo em suspensão oca (hollow body), pernas juntas e pés em ponta.",
-                "Foco na aceleração explosiva."
+                "Pega firme na barra 2.25m com palmas bem por cima.",
+                "Corpo firme em linha oca, pés juntos."
             ),
             executionSteps = listOf(
-                "Puxa com máxima explosão arqueando o peito ao redor da barra (não numa linha reta colada).",
-                "Quando o peito passar a altura da barra, lança rapidamente os ombros para a frente por cima dela.",
-                "Aterra na posição de fundo e empurra os braços até ao bloqueio completo acima da barra."
+                "Puxa com explosão em arco ao redor da barra.",
+                "Quando o peito passar a barra, projeta os ombros à frente.",
+                "Aterra sobre a barra e estica os braços até bloquear."
             ),
             formCues = listOf(
-                "A trajetória da barra é um arco curvilíneo.",
-                "Ambos os cotovelos sobem ao mesmo tempo — NUNCA subas um cotovelo primeiro (asa de frango).",
-                "Pré-requisito recomendado: 12 elevações estritas ao peito e 15 fundos na barra."
+                "Sobe os dois cotovelos juntos — nunca um de cada vez.",
+                "Base recomendada: 12 elevações e 15 fundos."
             ),
             commonMistakes = listOf(
-                "Subir um braço de cada vez arriscando lesão no manguito rotador.",
-                "Falta de velocidade explosiva na primeira puxada."
+                "Subir um braço antes do outro.",
+                "Falta de explosão na primeira puxada."
             ),
-            breathingTip = "Expiração explosiva na subida rápida e na transição acima da barra.",
-            progressionStep = "Movimento de Maestria em Barra Alta",
+            breathingTip = "Expira na explosão da subida e transição.",
+            progressionStep = "Mestre: Barra Alta",
             previousProgression = "elevacoes_barra_225",
             nextProgression = null,
             visualType = "muscleup"
@@ -534,34 +441,32 @@ object CalisthenicsData {
         Exercise(
             id = "squat_solo",
             title = "Agachamento Profundo no Solo",
-            subtitle = "Base dos membros inferiores para mobilidade de anca, joelhos e força de pernas",
+            subtitle = "Força de pernas e mobilidade de anca e joelhos",
             difficulty = DifficultyLevel.BEGINNER,
             bodyArea = BodyArea.LOWER_BODY,
-            targetRepsOrHold = "3-4 séries x 15-20 repetições",
+            targetRepsOrHold = "3-4x 15-20 reps",
             equipmentNeeded = listOf(Equipment.SOLO),
-            primaryMuscles = listOf("Quadríceps", "Glúteo Máximo"),
+            primaryMuscles = listOf("Quadríceps", "Glúteos"),
             secondaryMuscles = listOf("Isquiotibiais", "Gémeos", "Core"),
             setupSteps = listOf(
-                "Pés à largura dos ombros, pontas ligeiramente voltadas para fora (15 a 30 graus).",
-                "Peito orgulhoso, braços esticados à frente para equilíbrio.",
-                "Pés firmes colados ao chão no tripé (calcanhar, base do polegar e mindinho)."
+                "Pés à largura dos ombros, pontas a 15-30° para fora.",
+                "Peito alto, braços à frente para equilíbrio."
             ),
             executionSteps = listOf(
-                "Inicia flexionando a anca e os joelhos ao mesmo tempo, sentando entre os calcanhares.",
-                "Desce abaixo da linha paralela (anca abaixo do topo do joelho) com a coluna neutra.",
-                "Empurra o chão pelos calcanhares até ficar em pé e contrai os glúteos no topo."
+                "Dobra anca e joelhos em conjunto, baixando abaixo de 90°.",
+                "Coluna neutra e calcanhares sempre colados ao chão.",
+                "Empurra pelos calcanhares até ficar de pé."
             ),
             formCues = listOf(
-                "Calcanhares NUNCA levantam do chão.",
-                "Empurra os joelhos para fora na descida e na subida para não colapsarem para dentro.",
-                "Mantém o peito aberto e o tronco direito."
+                "Nunca levantes os calcanhares.",
+                "Empurra os joelhos para fora sem deixar cair para dentro."
             ),
             commonMistakes = listOf(
-                "Levantar os calcanhares passando o peso para a ponta dos dedos.",
-                "Deixar os joelhos irem para dentro (valgo dinâmico)."
+                "Tirar os calcanhares do chão.",
+                "Deixar os joelhos fechar para dentro."
             ),
-            breathingTip = "Inspira ao agachar; expira ao empurrar o chão de regresso à posição ereta.",
-            progressionStep = "Fundamento de Membros Inferiores",
+            breathingTip = "Inspira a descer; expira ao subir.",
+            progressionStep = "Passo 1: Pernas",
             previousProgression = null,
             nextProgression = "pistol_squat",
             visualType = "squat"
@@ -569,69 +474,64 @@ object CalisthenicsData {
         Exercise(
             id = "plank_solo",
             title = "Prancha Hollow no Solo",
-            subtitle = "Estabilidade estática anti-extensão fortalecendo todo o cinturão abdominal",
+            subtitle = "Estabilidade abdominal e proteção lombar",
             difficulty = DifficultyLevel.BEGINNER,
             bodyArea = BodyArea.CORE,
-            targetRepsOrHold = "3 séries x 45-60 segundos de sustentação",
+            targetRepsOrHold = "3x 45-60s",
             equipmentNeeded = listOf(Equipment.SOLO),
             primaryMuscles = listOf("Reto Abdominal", "Transverso"),
             secondaryMuscles = listOf("Oblíquos", "Glúteos", "Serrátil"),
             setupSteps = listOf(
-                "Apoia os antebraços no chão com os cotovelos alinhados por baixo dos ombros.",
-                "Estica as pernas para trás apoiando na ponta dos pés.",
-                "Roda a bacia para trás (retroversão pélvica) e aperta os glúteos."
+                "Antebraços no chão com cotovelos debaixo dos ombros.",
+                "Pernas esticadas; roda a bacia para dentro e aperta glúteos."
             ),
             executionSteps = listOf(
-                "Empurra o chão com os antebraços arredondando ligeiramente a parte alta das costas.",
-                "Puxa isometricamente os cotovelos em direção aos pés para aumentar a tensão.",
-                "Mantém a respiração constante e diafragmática sem deixar a bacia descer."
+                "Empurra o chão afastando ligeiramente as omoplatas.",
+                "Mantém abdómen e glúteos contraídos durante todo o tempo."
             ),
             formCues = listOf(
-                "A tua lombar nunca deve arquear para baixo como uma ponte invertida.",
-                "Contrai o abdómen como se fosses levar um toque firme.",
+                "Não deixes a lombar arquear para baixo.",
                 "Glúteos sempre apertados a 100%."
             ),
             commonMistakes = listOf(
-                "Deixar a anca cair em direção ao chão gerando dor lombar.",
-                "Subir a anca em formato de tenda para fugir à tensão do abdómen."
+                "Deixar a anca cair para o chão.",
+                "Levantar demasiado a anca."
             ),
-            breathingTip = "Respirações curtas e controladas pelo diafragma mantendo a parede abdominal rígida.",
-            progressionStep = "Base de Prancha no Chão",
+            breathingTip = "Respira curto mantendo o abdómen firme.",
+            progressionStep = "Passo 1: Prancha",
             previousProgression = null,
             nextProgression = "abdominais_banco",
             visualType = "plank"
         ),
         Exercise(
             id = "pistol_squat",
-            title = "Pistol Squat (Agachamento a 1 Perna)",
-            subtitle = "A maior prova de equilíbrio, mobilidade de tornozelo e força de pernas da calistenia",
+            title = "Pistol Squat (1 Perna)",
+            subtitle = "Equilíbrio, mobilidade e força máxima a 1 perna",
             difficulty = DifficultyLevel.ADVANCED,
             bodyArea = BodyArea.LOWER_BODY,
-            targetRepsOrHold = "3-4 séries x 5-8 repetições por perna",
+            targetRepsOrHold = "3-4x 5-8 reps/perna",
             equipmentNeeded = listOf(Equipment.SOLO),
             primaryMuscles = listOf("Quadríceps", "Glúteos"),
-            secondaryMuscles = listOf("Tibial Anterior", "Isquiotibiais", "Core"),
+            secondaryMuscles = listOf("Tibial", "Isquiotibiais", "Core"),
             setupSteps = listOf(
-                "Equilibra-te numa perna só, esticando a outra perna no ar em frente.",
-                "Estica os braços à frente com os punhos cerrados para contrapeso.",
-                "Fixa o olhar num ponto à tua frente."
+                "Equilíbrio numa perna, a outra esticada à frente no ar.",
+                "Braços à frente para contrapeso."
             ),
             executionSteps = listOf(
-                "Desce em controlo na perna de apoio até a coxa tocar no gémeo.",
-                "A perna livre permanece no ar sem tocar no chão.",
-                "Empurra pelo calcanhar e centro do pé para subir até à extensão completa."
+                "Desce devagar até a coxa tocar no gémeo.",
+                "Perna livre esticada sem tocar no chão.",
+                "Empurra pelo calcanhar até subir por completo."
             ),
             formCues = listOf(
-                "O calcanhar de apoio tem de ficar totalmente plantado no solo.",
-                "Mantém a perna livre bem esticada ativando o quadríceps dessa perna.",
-                "Se precisares, apoia uma mão na barra de 1.75m para treinar a descida."
+                "Calcanhar de apoio sempre no chão.",
+                "Se precisar, segura leve na barra 1.75m para praticar."
             ),
             commonMistakes = listOf(
-                "Desabar no fundo sem controlar a descida.",
-                "Deixar o calcanhar levantar do chão."
+                "Cair no fundo sem controlo.",
+                "Levantar o calcanhar de apoio."
             ),
-            breathingTip = "Inspira a descer, bloqueia a meio e expira com explosão ao subir.",
-            progressionStep = "Domínio Unilateral das Pernas",
+            breathingTip = "Inspira a descer; expira forte ao subir.",
+            progressionStep = "Mestre: Pernas",
             previousProgression = "squat_solo",
             nextProgression = null,
             visualType = "squat"
@@ -639,21 +539,18 @@ object CalisthenicsData {
     )
 
     // ================= ROTINAS ORGANIZADAS POR NÍVEL E DURAÇÃO =================
-    // Iniciante: 5 min, 15 min, 1h
-    // Intermédio: 5 min, 15 min, 1h
-    // Avançado: 5 min, 15 min, 1h
     val workouts = listOf(
         // ---------- INICIANTE ----------
         Workout(
             id = "iniciante_5min",
             title = "Treino 5 min: Ativação & Core",
-            subtitle = "Circuito rápido para iniciantes usando o banco de abdominais e o solo",
+            subtitle = "Banco de abdominais e solo",
             durationCategory = DurationCategory.FIVE_MIN,
             durationMinutes = 5,
             difficulty = DifficultyLevel.BEGINNER,
             bodyArea = BodyArea.CORE,
             equipmentNeeded = listOf(Equipment.BANCO_ABDOMINAIS, Equipment.SOLO),
-            description = "Treino rápido de 5 minutos ideal para começar o dia ou ativar a musculatura central. Combina abdominais no banco inclinado e prancha no solo sem sobrecarregar as articulações.",
+            description = "Ativação rápida de core no banco inclinado e prancha no solo.",
             exerciseIds = listOf("abdominais_banco", "plank_solo", "abdominais_banco"),
             rounds = 2,
             workSecPerExercise = 40,
@@ -663,13 +560,13 @@ object CalisthenicsData {
         Workout(
             id = "iniciante_15min",
             title = "Treino 15 min: Circuito do Parque",
-            subtitle = "Rotina completa para alunos iniciantes com barra 1.75m, banco e solo",
+            subtitle = "Barra 1.75m, banco e solo",
             durationCategory = DurationCategory.FIFTEEN_MIN,
             durationMinutes = 15,
             difficulty = DifficultyLevel.BEGINNER,
             bodyArea = BodyArea.FULL_BODY_SKILLS,
             equipmentNeeded = listOf(Equipment.BARRA_175, Equipment.BANCO_ABDOMINAIS, Equipment.SOLO),
-            description = "O treino perfeito de 15 minutos para quem está a dar os primeiros passos. Trabalha as costas na barra baixa de 1.75m, o peito no solo, as pernas e o core no banco inclinado.",
+            description = "Costas na barra 1.75m, peito, pernas e core no banco.",
             exerciseIds = listOf("remada_barra_175", "flexao_barra_175", "abdominais_banco", "squat_solo"),
             rounds = 3,
             workSecPerExercise = 40,
@@ -678,14 +575,14 @@ object CalisthenicsData {
         ),
         Workout(
             id = "iniciante_1h",
-            title = "Treino 1h: Construção de Base Completa",
-            subtitle = "Sessão aprofundada de adaptação estrutural e aprendizagem de técnica",
+            title = "Treino 1h: Base Completa",
+            subtitle = "Barra 1.75m, paralelas 1m, banco e solo",
             durationCategory = DurationCategory.SIXTY_MIN,
             durationMinutes = 60,
             difficulty = DifficultyLevel.BEGINNER,
             bodyArea = BodyArea.FULL_BODY_SKILLS,
             equipmentNeeded = listOf(Equipment.BARRA_175, Equipment.PARALELAS_1M, Equipment.BANCO_ABDOMINAIS, Equipment.SOLO),
-            description = "Uma hora dedicada a construir a base de força do aluno iniciante. Inclui aquecimento, remadas na barra de 1.75m, apoio nas paralelas de 1m, flexões, agachamentos e abdominais na cama/banco com descanso adequado para garantir a técnica perfeita.",
+            description = "1 hora para ganhar força base com remadas, apoio nas paralelas, flexões, pernas e core.",
             exerciseIds = listOf("remada_barra_175", "flexao_barra_175", "suporte_paralelas_1m", "squat_solo", "abdominais_banco", "plank_solo"),
             rounds = 5,
             workSecPerExercise = 45,
@@ -694,14 +591,14 @@ object CalisthenicsData {
         ),
         Workout(
             id = "iniciante_2h",
-            title = "Treino 2h: Maratona de Fundamentos & Mobilidade",
-            subtitle = "Sessão longa e metódica de técnica, volume progressivo e respiração",
+            title = "Treino 2h: Fundamentos & Técnica",
+            subtitle = "Sessão longa de técnica e mobilidade",
             durationCategory = DurationCategory.TWO_HOURS,
             durationMinutes = 120,
             difficulty = DifficultyLevel.BEGINNER,
             bodyArea = BodyArea.FULL_BODY_SKILLS,
             equipmentNeeded = listOf(Equipment.BARRA_175, Equipment.BANCO_ABDOMINAIS, Equipment.SOLO, Equipment.PARALELAS_1M),
-            description = "Sessão imersiva de 2 horas (120 min) para iniciantes com pausas generosas para aprender cada ângulo. Trabalha remadas na barra 1.75m, flexões suaves, suporte nas paralelas de 1m, abdominais no banco e alongamentos profundos.",
+            description = "2 horas (120 min) com pausas amplas para aprender cada movimento na barra 1.75m, paralelas e banco.",
             exerciseIds = listOf("remada_barra_175", "flexao_barra_175", "suporte_paralelas_1m", "squat_solo", "abdominais_banco", "plank_solo"),
             rounds = 8,
             workSecPerExercise = 40,
@@ -712,14 +609,14 @@ object CalisthenicsData {
         // ---------- INTERMÉDIO ----------
         Workout(
             id = "intermedio_5min",
-            title = "Treino 5 min: Blitz de Paralelas & Banco",
-            subtitle = "5 minutos intensos de fundos nas barras de 1m e elevação no banco",
+            title = "Treino 5 min: Paralelas & Banco",
+            subtitle = "Fundos nas paralelas 1m e banco",
             durationCategory = DurationCategory.FIVE_MIN,
             durationMinutes = 5,
             difficulty = DifficultyLevel.INTERMEDIATE,
             bodyArea = BodyArea.UPPER_BODY,
             equipmentNeeded = listOf(Equipment.PARALELAS_1M, Equipment.BANCO_ABDOMINAIS),
-            description = "Treino express para alunos intermédios que têm pouco tempo. Foco em força de tríceps nas barras paralelas de 1m e contração abdominal no banco inclinado.",
+            description = "Sessão curta de tríceps nas paralelas 1m e elevação de pernas no banco.",
             exerciseIds = listOf("dips_paralelas_1m", "elevacao_pernas_banco", "dips_paralelas_1m"),
             rounds = 2,
             workSecPerExercise = 35,
@@ -728,14 +625,14 @@ object CalisthenicsData {
         ),
         Workout(
             id = "intermedio_15min",
-            title = "Treino 15 min: Força Clássica das Barras",
-            subtitle = "Elevações na barra alta 2.25m, fundos nas paralelas 1m e abdominais",
+            title = "Treino 15 min: Força das Barras",
+            subtitle = "Barra 2.25m, paralelas 1m e banco",
             durationCategory = DurationCategory.FIFTEEN_MIN,
             durationMinutes = 15,
             difficulty = DifficultyLevel.INTERMEDIATE,
             bodyArea = BodyArea.FULL_BODY_SKILLS,
             equipmentNeeded = listOf(Equipment.BARRA_225, Equipment.PARALELAS_1M, Equipment.BANCO_ABDOMINAIS),
-            description = "A combinação de ouro da calistenia intermédia. Elevações estritas na barra alta de 2.25m alternadas com fundos nas paralelas de 1m e elevação de pernas no banco inclinado.",
+            description = "Elevações na barra 2.25m, fundos nas paralelas 1m e pernas no banco.",
             exerciseIds = listOf("elevacoes_barra_225", "dips_paralelas_1m", "elevacao_pernas_banco", "pushup_solo"),
             rounds = 3,
             workSecPerExercise = 45,
@@ -744,14 +641,14 @@ object CalisthenicsData {
         ),
         Workout(
             id = "intermedio_1h",
-            title = "Treino 1h: Potência & Volume Total",
-            subtitle = "Sessão rigorosa explorando todos os equipamentos do parque de treino",
+            title = "Treino 1h: Potência & Volume",
+            subtitle = "Todos os aparelhos do parque",
             durationCategory = DurationCategory.SIXTY_MIN,
             durationMinutes = 60,
             difficulty = DifficultyLevel.INTERMEDIATE,
             bodyArea = BodyArea.FULL_BODY_SKILLS,
             equipmentNeeded = listOf(Equipment.BARRA_225, Equipment.PARALELAS_1M, Equipment.BANCO_ABDOMINAIS, Equipment.SOLO),
-            description = "Treino completo de 60 minutos para alunos de nível intermédio. Volume substancial de elevações na barra de 2.25m, fundos pesados nas paralelas de 1m, elevação de pernas na barra alta e no banco, e agachamentos profundos.",
+            description = "60 min com elevações na barra 2.25m, fundos nas paralelas 1m, core e agachamentos.",
             exerciseIds = listOf("elevacoes_barra_225", "dips_paralelas_1m", "elevacao_pernas_barra_225", "elevacao_pernas_banco", "pushup_solo", "squat_solo"),
             rounds = 5,
             workSecPerExercise = 45,
@@ -760,14 +657,14 @@ object CalisthenicsData {
         ),
         Workout(
             id = "intermedio_2h",
-            title = "Treino 2h: Resistência e Volume Máximo no Parque",
-            subtitle = "Maratona muscular de elevações, fundos nas paralelas e pernas",
+            title = "Treino 2h: Volume no Parque",
+            subtitle = "Resistência muscular de 120 minutos",
             durationCategory = DurationCategory.TWO_HOURS,
             durationMinutes = 120,
             difficulty = DifficultyLevel.INTERMEDIATE,
             bodyArea = BodyArea.FULL_BODY_SKILLS,
             equipmentNeeded = listOf(Equipment.BARRA_225, Equipment.PARALELAS_1M, Equipment.BANCO_ABDOMINAIS, Equipment.SOLO),
-            description = "Uma verdadeira maratona de calistenia de 2 horas (120 min). Volume alto de puxadas na barra alta de 2.25m, empurres nas paralelas de 1m, flexões pliométricas e elevação de pernas no banco inclinado.",
+            description = "2 horas (120 min) com elevado volume de elevações 2.25m, fundos 1m, pernas e core.",
             exerciseIds = listOf("elevacoes_barra_225", "dips_paralelas_1m", "elevacao_pernas_banco", "pushup_solo", "squat_solo", "elevacao_pernas_barra_225"),
             rounds = 8,
             workSecPerExercise = 45,
@@ -778,14 +675,14 @@ object CalisthenicsData {
         // ---------- AVANÇADO ----------
         Workout(
             id = "avancado_5min",
-            title = "Treino 5 min: Ativação de Elite (L-Sit & Dragon)",
-            subtitle = "5 minutos de tensão extrema nas paralelas de 1m e cama de abdominais",
+            title = "Treino 5 min: L-Sit & Dragon",
+            subtitle = "Paralelas 1m e banco de abdominais",
             durationCategory = DurationCategory.FIVE_MIN,
             durationMinutes = 5,
             difficulty = DifficultyLevel.ADVANCED,
             bodyArea = BodyArea.CORE,
             equipmentNeeded = listOf(Equipment.PARALELAS_1M, Equipment.BANCO_ABDOMINAIS),
-            description = "Densidade pura de tensão estática. Alternância entre a sustentação de L-Sit nas barras paralelas de 1m e a descida controlada de Dragon Flag no banco.",
+            description = "Alta tensão de core com L-Sit nas paralelas 1m e Dragon Flag no banco.",
             exerciseIds = listOf("lsit_paralelas_1m", "dragon_flag_banco", "lsit_paralelas_1m"),
             rounds = 2,
             workSecPerExercise = 30,
@@ -794,14 +691,14 @@ object CalisthenicsData {
         ),
         Workout(
             id = "avancado_15min",
-            title = "Treino 15 min: Força Explosiva & Muscle-Up",
-            subtitle = "Muscle-up na barra alta de 2.25m, fundos fundos e pistol squats",
+            title = "Treino 15 min: Muscle-Up & Força",
+            subtitle = "Barra 2.25m, paralelas 1m e solo",
             durationCategory = DurationCategory.FIFTEEN_MIN,
             durationMinutes = 15,
             difficulty = DifficultyLevel.ADVANCED,
             bodyArea = BodyArea.FULL_BODY_SKILLS,
             equipmentNeeded = listOf(Equipment.BARRA_225, Equipment.PARALELAS_1M, Equipment.SOLO),
-            description = "15 minutos de alto rendimento atlético. Combina muscle-ups limpos na barra alta de 2.25m, fundos nas paralelas e agachamentos em pistola sem apoio.",
+            description = "Muscle-ups na barra 2.25m, fundos nas paralelas e Pistol Squats.",
             exerciseIds = listOf("muscle_up_barra_225", "dips_paralelas_1m", "pistol_squat", "lsit_paralelas_1m"),
             rounds = 3,
             workSecPerExercise = 40,
@@ -810,14 +707,14 @@ object CalisthenicsData {
         ),
         Workout(
             id = "avancado_1h",
-            title = "Treino 1h: Domínio Supremo das Barras",
-            subtitle = "Sessão completa de calistenia pesada, habilidades e resistência muscular",
+            title = "Treino 1h: Domínio das Barras",
+            subtitle = "Força pesada e habilidades avançadas",
             durationCategory = DurationCategory.SIXTY_MIN,
             durationMinutes = 60,
             difficulty = DifficultyLevel.ADVANCED,
             bodyArea = BodyArea.FULL_BODY_SKILLS,
             equipmentNeeded = listOf(Equipment.BARRA_225, Equipment.PARALELAS_1M, Equipment.BANCO_ABDOMINAIS, Equipment.SOLO),
-            description = "O teste definitivo do atleta. 1 hora de treino de elite passando pelos Muscle-Ups na barra de 2.25m, fundos pesados nas paralelas de 1m, Dragon Flags no banco de abdominais, Pistol Squats e L-Sit.",
+            description = "1 hora com Muscle-Ups 2.25m, fundos 1m, Dragon Flags, Pistol Squats e L-Sit.",
             exerciseIds = listOf("muscle_up_barra_225", "dips_paralelas_1m", "dragon_flag_banco", "pistol_squat", "lsit_paralelas_1m", "elevacoes_barra_225"),
             rounds = 5,
             workSecPerExercise = 45,
@@ -826,14 +723,14 @@ object CalisthenicsData {
         ),
         Workout(
             id = "avancado_2h",
-            title = "Treino 2h: Sessão Épica de Habilidades & Força Extrema",
-            subtitle = "Desafio lendário de Muscle-Ups, Dragon Flags, L-Sit e Isometrias",
+            title = "Treino 2h: Habilidades & Elite",
+            subtitle = "Muscle-Up, Dragon Flag, L-Sit e Pistol",
             durationCategory = DurationCategory.TWO_HOURS,
             durationMinutes = 120,
             difficulty = DifficultyLevel.ADVANCED,
             bodyArea = BodyArea.FULL_BODY_SKILLS,
             equipmentNeeded = listOf(Equipment.BARRA_225, Equipment.PARALELAS_1M, Equipment.BANCO_ABDOMINAIS, Equipment.SOLO),
-            description = "O pináculo da calistenia atlética: 2 horas de alta exigência com séries densas de Muscle-Ups na barra 2.25m, fundos profundos nas paralelas de 1m, Dragon Flag na cama de abdominais, Pistol Squats e sustentação estática.",
+            description = "2 horas (120 min) de treino avançado com séries de Muscle-Ups, fundos 1m, Dragon Flag e L-Sit.",
             exerciseIds = listOf("muscle_up_barra_225", "dips_paralelas_1m", "dragon_flag_banco", "pistol_squat", "lsit_paralelas_1m", "elevacoes_barra_225"),
             rounds = 8,
             workSecPerExercise = 45,
@@ -843,127 +740,8 @@ object CalisthenicsData {
     )
 
     fun getStudentInitialHistory(userId: String): List<HistoryRecord> {
-        return when (userId) {
-            "user_1" -> listOf( // Alexandre Silva - Iniciante
-                HistoryRecord(
-                    id = "hist_alex_1",
-                    workoutTitle = "Treino 15 min: Primeiros Passos no Parque",
-                    dateFormatted = "Ontem, 18:30",
-                    durationMinutes = 15,
-                    completedExerciseNames = listOf("Remada Australiana na Barra 1.75m", "Flexão Inclinada na Barra 1.75m", "Elevação de Tronco no Banco de Abdominais"),
-                    difficulty = DifficultyLevel.BEGINNER,
-                    ratingStars = 5,
-                    notes = "Sensação excelente nas remadas e controle abdominal no banco.",
-                    pointsEarned = 250
-                ),
-                HistoryRecord(
-                    id = "hist_alex_2",
-                    workoutTitle = "Treino 5 min: Ativação & Core",
-                    dateFormatted = "Há 2 dias, 08:15",
-                    durationMinutes = 5,
-                    completedExerciseNames = listOf("Elevação de Tronco no Banco de Abdominais", "Prancha Hollow no Solo"),
-                    difficulty = DifficultyLevel.BEGINNER,
-                    ratingStars = 4,
-                    notes = "Ativação matinal rápida.",
-                    pointsEarned = 100
-                ),
-                HistoryRecord(
-                    id = "hist_alex_3",
-                    workoutTitle = "Treino 15 min: Primeiros Passos no Parque",
-                    dateFormatted = "Há 4 dias, 19:00",
-                    durationMinutes = 15,
-                    completedExerciseNames = listOf("Remada Australiana na Barra 1.75m", "Agachamento Profundo no Solo"),
-                    difficulty = DifficultyLevel.BEGINNER,
-                    ratingStars = 5,
-                    notes = "Cadência controlada e bom descanso.",
-                    pointsEarned = 250
-                )
-            )
-            "user_2" -> listOf( // Tiago Mendes - Intermédio
-                HistoryRecord(
-                    id = "hist_tiago_1",
-                    workoutTitle = "Treino 1h: Potência & Volume Total",
-                    dateFormatted = "Ontem, 17:45",
-                    durationMinutes = 60,
-                    completedExerciseNames = listOf("Elevação Estrita na Barra 2.25m", "Fundos nas Barras Paralelas de 1m", "Elevação de Pernas no Banco"),
-                    difficulty = DifficultyLevel.INTERMEDIATE,
-                    ratingStars = 5,
-                    notes = "Volume alto com boa explosão nos fundos.",
-                    pointsEarned = 1105
-                ),
-                HistoryRecord(
-                    id = "hist_tiago_2",
-                    workoutTitle = "Treino 15 min: Força Clássica das Barras",
-                    dateFormatted = "Há 2 dias, 18:00",
-                    durationMinutes = 15,
-                    completedExerciseNames = listOf("Elevação Estrita na Barra 2.25m", "Fundos nas Barras Paralelas de 1m"),
-                    difficulty = DifficultyLevel.INTERMEDIATE,
-                    ratingStars = 5,
-                    notes = "Repetições estritas sem balanço.",
-                    pointsEarned = 325
-                ),
-                HistoryRecord(
-                    id = "hist_tiago_3",
-                    workoutTitle = "Treino 30 min: Resistência Intermédia",
-                    dateFormatted = "Há 3 dias, 19:15",
-                    durationMinutes = 30,
-                    completedExerciseNames = listOf("Fundos nas Barras Paralelas de 1m", "Elevação de Pernas no Banco"),
-                    difficulty = DifficultyLevel.INTERMEDIATE,
-                    ratingStars = 4,
-                    notes = "Foco em contração escapular.",
-                    pointsEarned = 585
-                )
-            )
-            "user_3" -> listOf( // Gonçalo Ramos - Avançado
-                HistoryRecord(
-                    id = "hist_goncalo_1",
-                    workoutTitle = "Treino 2h: Sessão Épica de Habilidades & Força Extrema",
-                    dateFormatted = "Ontem, 16:30",
-                    durationMinutes = 120,
-                    completedExerciseNames = listOf("Muscle-Up Limpo na Barra 2.25m", "Dragon Flag na Cama de Abdominais", "L-Sit 20s nas Paralelas 1m", "Pistol Squat"),
-                    difficulty = DifficultyLevel.ADVANCED,
-                    ratingStars = 5,
-                    notes = "Sessão épica de 2 horas. 8 rounds completados sem falha de forma.",
-                    pointsEarned = 2000
-                ),
-                HistoryRecord(
-                    id = "hist_goncalo_2",
-                    workoutTitle = "Treino 1h: Domínio Supremo das Barras",
-                    dateFormatted = "Há 2 dias, 17:00",
-                    durationMinutes = 60,
-                    completedExerciseNames = listOf("Muscle-Up Limpo na Barra 2.25m", "Fundos nas Barras Paralelas de 1m", "Dragon Flag na Cama de Abdominais"),
-                    difficulty = DifficultyLevel.ADVANCED,
-                    ratingStars = 5,
-                    notes = "Técnica limpa e alta densidade.",
-                    pointsEarned = 1360
-                ),
-                HistoryRecord(
-                    id = "hist_goncalo_3",
-                    workoutTitle = "Treino 15 min: Força Explosiva & Muscle-Up",
-                    dateFormatted = "Há 3 dias, 18:30",
-                    durationMinutes = 15,
-                    completedExerciseNames = listOf("Muscle-Up Limpo na Barra 2.25m", "L-Sit nas Paralelas 1m"),
-                    difficulty = DifficultyLevel.ADVANCED,
-                    ratingStars = 5,
-                    notes = "Transição explosiva acima da barra.",
-                    pointsEarned = 400
-                )
-            )
-            else -> listOf(
-                HistoryRecord(
-                    id = "hist_default_1",
-                    workoutTitle = "Treino 15 min: Primeiros Passos no Parque",
-                    dateFormatted = "Ontem, 18:00",
-                    durationMinutes = 15,
-                    completedExerciseNames = listOf("Remada Australiana na Barra 1.75m", "Elevação de Tronco no Banco de Abdominais", "Flexões no Solo"),
-                    difficulty = DifficultyLevel.BEGINNER,
-                    ratingStars = 5,
-                    notes = "Primeira sessão concluída com sucesso.",
-                    pointsEarned = 250
-                )
-            )
-        }
+        return emptyList()
     }
 
-    val sampleHistory = getStudentInitialHistory("user_1")
+    val sampleHistory: List<HistoryRecord> = emptyList()
 }

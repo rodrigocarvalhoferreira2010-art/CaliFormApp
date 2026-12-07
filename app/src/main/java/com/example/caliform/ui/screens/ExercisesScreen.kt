@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.caliform.i18n.LocalAppStrings
 import com.example.caliform.model.BodyArea
 import com.example.caliform.model.DifficultyLevel
 import com.example.caliform.model.Equipment
@@ -56,6 +57,8 @@ import com.example.ui.theme.CaliSurfaceDark
 import com.example.ui.theme.CaliTextMuted
 import com.example.ui.theme.CaliTextPrimary
 import com.example.ui.theme.CaliTextSecondary
+import com.example.ui.theme.CaliThemeOrange
+import com.example.ui.theme.CaliTextAccentRed
 
 @Composable
 fun ExercisesScreen(
@@ -72,6 +75,8 @@ fun ExercisesScreen(
     onExerciseClick: (Exercise) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalAppStrings.current
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -83,15 +88,16 @@ fun ExercisesScreen(
             onValueChange = onSearchQueryChange,
             placeholder = {
                 Text(
-                    text = "Pesquisar exercício, músculo ou barra...",
-                    fontSize = 13.sp,
+                    text = strings.searchExercisePlaceholder,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = CaliTextMuted
                 )
             },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Search,
-                    contentDescription = "Pesquisar",
+                    contentDescription = strings.searchDesc,
                     tint = CaliNeonLime
                 )
             },
@@ -100,7 +106,7 @@ fun ExercisesScreen(
                     IconButton(onClick = { onSearchQueryChange("") }) {
                         Icon(
                             imageVector = Icons.Default.Clear,
-                            contentDescription = "Limpar pesquisa",
+                            contentDescription = strings.clearSearchDesc,
                             tint = CaliTextSecondary
                         )
                     }
@@ -151,19 +157,19 @@ fun ExercisesScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "${exercises.size} EXERCÍCIOS DISPONÍVEIS",
-                fontSize = 11.sp,
+                text = "${exercises.size} ${strings.exercisesCountSuffix}",
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Black,
                 color = CaliTextMuted,
-                letterSpacing = 1.sp
+                letterSpacing = 0.8.sp
             )
 
             if (selectedArea != null || selectedDifficulty != null || selectedEquipment != null || searchQuery.isNotBlank()) {
                 Text(
-                    text = "Limpar Filtros",
-                    fontSize = 11.sp,
+                    text = strings.clearFilters,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = CaliElectricCyan,
+                    color = CaliThemeOrange,
                     modifier = Modifier.clickable {
                         onSelectArea(null)
                         onSelectDifficulty(null)
@@ -183,15 +189,16 @@ fun ExercisesScreen(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "Nenhum exercício encontrado",
+                        text = strings.noExercisesFound,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
                         color = CaliTextPrimary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Experimenta alterar o equipamento selecionado ou a pesquisa.",
-                        fontSize = 12.sp,
+                        text = strings.adjustFiltersHint,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = CaliTextSecondary
                     )
                 }
@@ -223,6 +230,7 @@ fun ExerciseListItemCard(
     isMastered: Boolean,
     onClick: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     Card(
         colors = CardDefaults.cardColors(containerColor = CaliSurfaceCard),
         shape = RoundedCornerShape(14.dp),
@@ -256,17 +264,17 @@ fun ExerciseListItemCard(
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            text = exercise.difficulty.displayName.uppercase(),
+                            text = strings.difficultyLabel(exercise.difficulty).uppercase(),
                             color = Color(exercise.difficulty.colorHex),
-                            fontSize = 9.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Black
                         )
                     }
 
                     Text(
-                        text = exercise.bodyArea.displayName,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        text = strings.bodyAreaLabel(exercise.bodyArea),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
                         color = CaliTextSecondary
                     )
 
@@ -274,16 +282,16 @@ fun ExerciseListItemCard(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
-                                contentDescription = "Dominado",
+                                contentDescription = strings.masteredLabel,
                                 tint = CaliNeonLime,
-                                modifier = Modifier.size(13.dp)
+                                modifier = Modifier.size(14.dp)
                             )
-                            Spacer(modifier = Modifier.width(2.dp))
+                            Spacer(modifier = Modifier.width(3.dp))
                             Text(
-                                text = "Dominado",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = CaliNeonLime
+                                text = strings.masteredLabel,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Black,
+                                color = CaliTextAccentRed
                             )
                         }
                     }
@@ -300,7 +308,8 @@ fun ExerciseListItemCard(
 
                 Text(
                     text = exercise.subtitle,
-                    fontSize = 12.sp,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = CaliTextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -316,20 +325,20 @@ fun ExerciseListItemCard(
                     Icon(
                         imageVector = Icons.Default.Handyman,
                         contentDescription = null,
-                        tint = CaliElectricCyan,
-                        modifier = Modifier.size(12.dp)
+                        tint = CaliThemeOrange,
+                        modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = exercise.equipmentNeeded.joinToString(", ") { it.shortName },
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = CaliElectricCyan
+                        text = exercise.equipmentNeeded.joinToString(", ") { strings.equipmentShortLabel(it) },
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CaliTextSecondary
                     )
                     Text(
-                        text = "• 🎯 ${exercise.targetRepsOrHold}",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = CaliNeonLime,
+                        text = "• ${exercise.targetRepsOrHold}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CaliThemeOrange,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -340,7 +349,7 @@ fun ExerciseListItemCard(
 
             Icon(
                 imageVector = Icons.Default.ChevronRight,
-                contentDescription = "Ver técnica do exercício",
+                contentDescription = strings.viewExerciseDesc,
                 tint = CaliTextSecondary,
                 modifier = Modifier.size(20.dp)
             )

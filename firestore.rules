@@ -1,0 +1,915 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrapAdmin() {
+      return isSignedIn() &&
+        request.auth.token.get('email_verified', false) == true &&
+        request.auth.token.get('email', '') == 'rcf.311010@gmail.com';
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) || isBootstrapAdmin());
+    }
+
+    function isChatsLocked() {
+      return exists(/databases/$(database)/documents/system/config) &&
+        get(/databases/$(database)/documents/system/config).data.get('chatsBloqueados', false) == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDocId(docId) {
+      return docId is string && docId.size() <= 128 && docId.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSha256HexKey(key) {
+      return key is string && key.size() == 64 && key.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidWeekId(weekId) {
+      return weekId is string &&
+        weekId.size() >= 7 &&
+        weekId.size() <= 12 &&
+        weekId.matches('^20[2-9][0-9]-W(0[1-9]|[1-4][0-9]|5[0-3])$');
+    }
+
+    function isValidAthleteClass(cls) {
+      return cls is string && cls in ['BRONZE', 'PRATA', 'OURO', 'PLATINA', 'ESMERALDA', 'DIAMANTE'];
+    }
+
+    function isValidLanguageCode(lang) {
+      return lang is string &&
+        lang.matches('^(pt|pt-PT|pt-BR|pt-pt|pt-br|en|en-GB|en-US|en-AU|en-CA|en-gb|en-us|es|es-ES|es-419|es-MX|es-AR|es-es|fr|fr-FR|fr-CA|fr-fr|fr-ca|uk|uk-UA|ua|uk-ua|ru|ru-RU|ru-ru)$');
+    }
+
+    function isValidUserStrings(d) {
+      return d.uid is string && d.uid.size() >= 1 && d.uid.size() <= 128 &&
+        d.nome is string && d.nome.size() >= 1 && d.nome.size() <= 60 &&
+        d.studentLevel is string && d.studentLevel.size() >= 1 && d.studentLevel.size() <= 60 &&
+        d.avatarInitial is string && d.avatarInitial.size() >= 1 && d.avatarInitial.size() <= 2 &&
+        d.targetGoal is string && d.targetGoal.size() >= 1 && d.targetGoal.size() <= 160 &&
+        (!('fotoBase64' in d) || (d.fotoBase64 is string && d.fotoBase64.size() <= 120000)) &&
+        (!('fotoUrl' in d) || (d.fotoUrl is string && d.fotoUrl.size() <= 1024)) &&
+        (!('idioma' in d) || isValidLanguageCode(d.idioma)) &&
+        (!('tema' in d) || (d.tema is string && d.tema in ['dark', 'light'])) &&
+        (!('nivelBase' in d) || (d.nivelBase is string && d.nivelBase.size() >= 1 && d.nivelBase.size() <= 40)) &&
+        (!('limitacaoFisica' in d) || (d.limitacaoFisica is string && d.limitacaoFisica.size() <= 200)) &&
+        (!('zonaHoraria' in d) || (d.zonaHoraria is string && d.zonaHoraria.size() <= 64)) &&
+        (!('localizacaoTexto' in d) || (d.localizacaoTexto is string && d.localizacaoTexto.size() <= 120)) &&
+        (!('classeAtual' in d) || isValidAthleteClass(d.classeAtual));
+    }
+
+    function isValidUserPrefsAndLists(d) {
+      return (!('descansoPadraoSegundos' in d) || (d.descansoPadraoSegundos is int && d.descansoPadraoSegundos in [45, 60, 90, 120])) &&
+        (!('somCronometro' in d) || d.somCronometro is bool) &&
+        (!('vibracaoCronometro' in d) || d.vibracaoCronometro is bool) &&
+        (!('manterEcraLigado' in d) || d.manterEcraLigado is bool) &&
+        (!('rankingAnonimo' in d) || d.rankingAnonimo is bool) &&
+        (!('notifMensagens' in d) || d.notifMensagens is bool) &&
+        (!('notifMotivacao' in d) || d.notifMotivacao is bool) &&
+        (!('notifAtualizacoes' in d) || d.notifAtualizacoes is bool) &&
+        (!('notifHora' in d) || (d.notifHora is int && d.notifHora >= 8 && d.notifHora <= 21)) &&
+        (!('notifMinuto' in d) || (d.notifMinuto is int && d.notifMinuto >= 0 && d.notifMinuto <= 59)) &&
+        (!('aparelhosHabituais' in d) || (d.aparelhosHabituais is list && d.aparelhosHabituais.size() <= 10)) &&
+        (!('posicoesRankingAlcancadas' in d) || (
+          d.posicoesRankingAlcancadas is list &&
+          d.posicoesRankingAlcancadas.size() <= 3 &&
+          d.posicoesRankingAlcancadas.hasOnly([1, 2, 3])
+        )) &&
+        d.masteredExerciseIds is list && d.masteredExerciseIds.size() <= 200 &&
+        d.createdAt is timestamp && d.createdAt <= request.time &&
+        d.updatedAt is timestamp && d.updatedAt <= request.time;
+    }
+
+    function isValidUserCoreNumbers(d) {
+      return d.pontuacao is int && d.pontuacao >= 0 && d.pontuacao <= 10000000 &&
+        (!('pontuacaoSemanal' in d) || (d.pontuacaoSemanal is int && d.pontuacaoSemanal >= 0 && d.pontuacaoSemanal <= 1000000)) &&
+        (!('pontosClasse' in d) || (d.pontosClasse is int && d.pontosClasse >= 0 && d.pontosClasse <= 10000)) &&
+        (!('medalhasOuro' in d) || (d.medalhasOuro is int && d.medalhasOuro >= 0)) &&
+        (!('medalhasPrata' in d) || (d.medalhasPrata is int && d.medalhasPrata >= 0)) &&
+        (!('medalhasBronze' in d) || (d.medalhasBronze is int && d.medalhasBronze >= 0)) &&
+        d.currentStreakDays is int && d.currentStreakDays >= 0 && d.currentStreakDays <= 3650 &&
+        d.totalWorkoutsCompleted is int && d.totalWorkoutsCompleted >= 0 &&
+        d.totalMinutesTrained is int && d.totalMinutesTrained >= 0;
+    }
+
+    function isValidUserAchievementNumbers(d) {
+      return (!('missoesIaConcluidas' in d) || (d.missoesIaConcluidas is int && d.missoesIaConcluidas >= 0)) &&
+        (!('treinosIniciante' in d) || (d.treinosIniciante is int && d.treinosIniciante >= 0)) &&
+        (!('treinosIntermedio' in d) || (d.treinosIntermedio is int && d.treinosIntermedio >= 0)) &&
+        (!('treinosAvancado' in d) || (d.treinosAvancado is int && d.treinosAvancado >= 0)) &&
+        (!('missoesSeguidasSemRecusar' in d) || (d.missoesSeguidasSemRecusar is int && d.missoesSeguidasSemRecusar >= 0)) &&
+        (!('treinosRecuperacaoConcluidos' in d) || (d.treinosRecuperacaoConcluidos is int && d.treinosRecuperacaoConcluidos >= 0)) &&
+        (!('maiorSessaoMinutos' in d) || (d.maiorSessaoMinutos is int && d.maiorSessaoMinutos >= 0 && d.maiorSessaoMinutos <= 600)) &&
+        (!('totalAmigos' in d) || (d.totalAmigos is int && d.totalAmigos >= 0)) &&
+        (!('mensagensEnviadas' in d) || (d.mensagensEnviadas is int && d.mensagensEnviadas >= 0)) &&
+        (!('melhorPosicaoRanking' in d) || (d.melhorPosicaoRanking is int && d.melhorPosicaoRanking >= 0));
+    }
+
+    function isValidUserAdminFields(d) {
+      return (!('role' in d) || (d.role is string && d.role in ['user', 'aluno', 'professor', 'admin'])) &&
+        (!('isAdmin' in d) || d.isAdmin is bool) &&
+        (!('banido' in d) || d.banido is bool) &&
+        (!('banMotivo' in d) || (d.banMotivo is string && d.banMotivo.size() <= 300)) &&
+        (!('banAtMillis' in d) || (d.banAtMillis is int && d.banAtMillis >= 0)) &&
+        (!('conquistasManuais' in d) || (d.conquistasManuais is list && d.conquistasManuais.size() <= 40));
+    }
+
+    function isValidUserMiniFicha(d) {
+      return (!('primeiroNome' in d) || (d.primeiroNome is string && d.primeiroNome.size() <= 40)) &&
+        (!('ultimoNome' in d) || (d.ultimoNome is string && d.ultimoNome.size() <= 40)) &&
+        (!('genero' in d) || (d.genero is string && d.genero in ['', 'Masculino', 'Feminino', 'Outro'])) &&
+        (!('dataNascimento' in d) || (d.dataNascimento is string && d.dataNascimento.size() <= 16)) &&
+        (!('idade' in d) || (d.idade is int && d.idade >= 0 && d.idade <= 120)) &&
+        (!('planoSemanal' in d) || (d.planoSemanal is string && d.planoSemanal in ['', '1t/s', '2t/s', '3t/s', '4t/s', '5t/s'])) &&
+        (!('miniFichaConcluida' in d) || d.miniFichaConcluida is bool);
+    }
+
+    function hasAllowedUserKeys(d) {
+      return d.keys().hasOnly([
+        'uid', 'nome', 'studentLevel', 'avatarInitial', 'targetGoal', 'fotoBase64', 'fotoUrl',
+        'idioma', 'tema', 'descansoPadraoSegundos', 'somCronometro', 'vibracaoCronometro',
+        'manterEcraLigado', 'aparelhosHabituais', 'nivelBase', 'limitacaoFisica',
+        'rankingAnonimo', 'notifMensagens', 'notifMotivacao', 'notifAtualizacoes',
+        'zonaHoraria', 'localizacaoTexto', 'notifHora', 'notifMinuto',
+        'pontuacao', 'pontuacaoSemanal', 'classeAtual', 'pontosClasse',
+        'medalhasOuro', 'medalhasPrata', 'medalhasBronze',
+        'currentStreakDays', 'totalWorkoutsCompleted', 'totalMinutesTrained',
+        'missoesIaConcluidas', 'treinosIniciante', 'treinosIntermedio', 'treinosAvancado',
+        'missoesSeguidasSemRecusar', 'treinosRecuperacaoConcluidos', 'maiorSessaoMinutos',
+        'totalAmigos', 'mensagensEnviadas', 'melhorPosicaoRanking', 'posicoesRankingAlcancadas',
+        'masteredExerciseIds', 'role', 'isAdmin', 'banido', 'banMotivo', 'banAtMillis',
+        'conquistasManuais', 'primeiroNome', 'ultimoNome', 'genero', 'dataNascimento',
+        'idade', 'planoSemanal', 'miniFichaConcluida', 'createdAt', 'updatedAt'
+      ]);
+    }
+
+    function isValidUserCreate(userId) {
+      let d = request.resource.data;
+      return hasAllowedUserKeys(d) &&
+        d.keys().hasAll([
+          'uid', 'nome', 'studentLevel', 'avatarInitial', 'targetGoal', 'idioma',
+          'pontuacao', 'pontuacaoSemanal', 'classeAtual', 'pontosClasse',
+          'medalhasOuro', 'medalhasPrata', 'medalhasBronze',
+          'currentStreakDays', 'totalWorkoutsCompleted', 'totalMinutesTrained',
+          'missoesIaConcluidas', 'masteredExerciseIds', 'createdAt', 'updatedAt'
+        ]) &&
+        d.uid == userId &&
+        isValidUserStrings(d) &&
+        isValidUserPrefsAndLists(d) &&
+        isValidUserMiniFicha(d) &&
+        d.pontuacao == 0 &&
+        d.pontuacaoSemanal == 0 &&
+        d.classeAtual == 'BRONZE' &&
+        d.pontosClasse == 0 &&
+        d.medalhasOuro == 0 &&
+        d.medalhasPrata == 0 &&
+        d.medalhasBronze == 0 &&
+        d.currentStreakDays == 0 &&
+        d.totalWorkoutsCompleted == 0 &&
+        d.totalMinutesTrained == 0 &&
+        d.missoesIaConcluidas == 0 &&
+        d.get('treinosIniciante', 0) == 0 &&
+        d.get('treinosIntermedio', 0) == 0 &&
+        d.get('treinosAvancado', 0) == 0 &&
+        d.get('missoesSeguidasSemRecusar', 0) == 0 &&
+        d.get('treinosRecuperacaoConcluidos', 0) == 0 &&
+        d.get('maiorSessaoMinutos', 0) == 0 &&
+        d.get('totalAmigos', 0) == 0 &&
+        d.get('mensagensEnviadas', 0) == 0 &&
+        d.get('melhorPosicaoRanking', 0) == 0 &&
+        (!('posicoesRankingAlcancadas' in d) || d.posicoesRankingAlcancadas.size() == 0) &&
+        d.get('role', 'user') in ['user', 'aluno'] &&
+        d.get('isAdmin', false) == false &&
+        d.get('banido', false) == false &&
+        d.get('banMotivo', '') == '' &&
+        d.get('banAtMillis', 0) == 0 &&
+        (!('conquistasManuais' in d) || d.conquistasManuais.size() == 0) &&
+        d.masteredExerciseIds.size() == 0;
+    }
+
+    function isOwnerUserUpdate(userId, affected) {
+      let d = request.resource.data;
+      let prev = resource.data;
+      return isOwner(userId) &&
+        prev.get('banido', false) == false &&
+        !affected.hasAny(['role', 'isAdmin', 'banido', 'banMotivo', 'banAtMillis', 'conquistasManuais']) &&
+        (!affected.hasAny(['classeAtual', 'pontosClasse', 'medalhasOuro', 'medalhasPrata', 'medalhasBronze']) ||
+          (!('classeAtual' in prev) &&
+           d.classeAtual == 'BRONZE' &&
+           d.pontosClasse == 0 &&
+           d.medalhasOuro == 0 &&
+           d.medalhasPrata == 0 &&
+           d.medalhasBronze == 0));
+    }
+
+    function isAdminUserUpdate() {
+      return isAdmin() && isValidUserAdminFields(request.resource.data);
+    }
+
+    function isSeasonRolloverUserUpdate(affected) {
+      let d = request.resource.data;
+      let prev = resource.data;
+      return isSignedIn() &&
+        affected.hasOnly([
+          'pontuacaoSemanal', 'classeAtual', 'pontosClasse',
+          'medalhasOuro', 'medalhasPrata', 'medalhasBronze', 'updatedAt'
+        ]) &&
+        d.pontuacaoSemanal == 0 &&
+        isValidAthleteClass(d.classeAtual) &&
+        d.pontosClasse is int && d.pontosClasse >= 0 && d.pontosClasse <= 10000 &&
+        d.updatedAt is timestamp && d.updatedAt <= request.time &&
+        d.medalhasOuro is int && d.medalhasOuro >= prev.get('medalhasOuro', 0) &&
+        d.medalhasOuro <= prev.get('medalhasOuro', 0) + 1 &&
+        d.medalhasPrata is int && d.medalhasPrata >= prev.get('medalhasPrata', 0) &&
+        d.medalhasPrata <= prev.get('medalhasPrata', 0) + 1 &&
+        d.medalhasBronze is int && d.medalhasBronze >= prev.get('medalhasBronze', 0) &&
+        d.medalhasBronze <= prev.get('medalhasBronze', 0) + 1 &&
+        exists(/databases/$(database)/documents/system/season) &&
+        getAfter(/databases/$(database)/documents/system/season).data.currentWeekId !=
+          get(/databases/$(database)/documents/system/season).data.currentWeekId;
+    }
+
+    function hasAllowedUserUpdateKeys(affected) {
+      return affected.hasOnly([
+        'uid', 'nome', 'studentLevel', 'avatarInitial', 'targetGoal', 'fotoBase64', 'fotoUrl',
+        'idioma', 'tema', 'descansoPadraoSegundos', 'somCronometro', 'vibracaoCronometro',
+        'manterEcraLigado', 'aparelhosHabituais', 'nivelBase', 'limitacaoFisica',
+        'rankingAnonimo', 'notifMensagens', 'notifMotivacao', 'notifAtualizacoes',
+        'zonaHoraria', 'localizacaoTexto', 'notifHora', 'notifMinuto',
+        'pontuacao', 'pontuacaoSemanal', 'classeAtual', 'pontosClasse',
+        'medalhasOuro', 'medalhasPrata', 'medalhasBronze',
+        'currentStreakDays', 'totalWorkoutsCompleted', 'totalMinutesTrained',
+        'missoesIaConcluidas', 'treinosIniciante', 'treinosIntermedio', 'treinosAvancado',
+        'missoesSeguidasSemRecusar', 'treinosRecuperacaoConcluidos', 'maiorSessaoMinutos',
+        'totalAmigos', 'mensagensEnviadas', 'melhorPosicaoRanking', 'posicoesRankingAlcancadas',
+        'masteredExerciseIds', 'role', 'isAdmin', 'banido', 'banMotivo', 'banAtMillis',
+        'conquistasManuais', 'primeiroNome', 'ultimoNome', 'genero', 'dataNascimento',
+        'idade', 'planoSemanal', 'miniFichaConcluida', 'createdAt', 'updatedAt'
+      ]);
+    }
+
+    function isValidUserUpdate(userId) {
+      let d = request.resource.data;
+      let prev = resource.data;
+      let affected = d.diff(prev).affectedKeys();
+      return d.uid == prev.uid &&
+        d.uid == userId &&
+        d.createdAt == prev.createdAt &&
+        d.updatedAt is timestamp && d.updatedAt <= request.time &&
+        (
+          isSeasonRolloverUserUpdate(affected) ||
+          (
+            (isOwnerUserUpdate(userId, affected) || isAdminUserUpdate()) &&
+            hasAllowedUserUpdateKeys(affected) &&
+            (!affected.hasAny([
+              'nome', 'studentLevel', 'avatarInitial', 'targetGoal', 'fotoBase64', 'fotoUrl',
+              'idioma', 'tema', 'nivelBase', 'limitacaoFisica', 'zonaHoraria', 'localizacaoTexto', 'classeAtual'
+            ]) || isValidUserStrings(d)) &&
+            (!affected.hasAny([
+              'descansoPadraoSegundos', 'somCronometro', 'vibracaoCronometro', 'manterEcraLigado',
+              'rankingAnonimo', 'notifMensagens', 'notifMotivacao', 'notifAtualizacoes',
+              'notifHora', 'notifMinuto', 'aparelhosHabituais', 'posicoesRankingAlcancadas', 'masteredExerciseIds'
+            ]) || isValidUserPrefsAndLists(d)) &&
+            (!affected.hasAny([
+              'pontuacao', 'pontuacaoSemanal', 'pontosClasse', 'medalhasOuro', 'medalhasPrata',
+              'medalhasBronze', 'currentStreakDays', 'totalWorkoutsCompleted', 'totalMinutesTrained'
+            ]) || isValidUserCoreNumbers(d)) &&
+            (!affected.hasAny([
+              'missoesIaConcluidas', 'treinosIniciante', 'treinosIntermedio', 'treinosAvancado',
+              'missoesSeguidasSemRecusar', 'treinosRecuperacaoConcluidos', 'maiorSessaoMinutos',
+              'totalAmigos', 'mensagensEnviadas', 'melhorPosicaoRanking'
+            ]) || isValidUserAchievementNumbers(d)) &&
+            (!affected.hasAny([
+              'primeiroNome', 'ultimoNome', 'genero', 'dataNascimento',
+              'idade', 'planoSemanal', 'miniFichaConcluida'
+            ]) || isValidUserMiniFicha(d))
+          )
+        );
+    }
+
+    function isValidPrivateAccountFields(data, userId) {
+      return data.keys().hasOnly(['uid', 'email', 'createdAt', 'updatedAt']) &&
+        data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid == userId &&
+        data.email is string && data.email.size() >= 0 && data.email.size() <= 254 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPrivateAccountCreate(userId) {
+      return isValidPrivateAccountFields(incoming(), userId);
+    }
+
+    function isValidPrivateAccountUpdate(userId) {
+      let data = incoming();
+      let prev = existing();
+      return isValidPrivateAccountFields(data, userId) &&
+        data.uid == prev.uid &&
+        data.createdAt == prev.createdAt &&
+        data.diff(prev).affectedKeys().hasOnly(['email', 'updatedAt']);
+    }
+
+    function isValidEmailIndex(data) {
+      return data.keys().hasOnly(['uid', 'nome', 'updatedAt']) &&
+        data.keys().hasAll(['uid', 'nome', 'updatedAt']) &&
+        data.uid is string && data.uid == request.auth.uid &&
+        data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 60 &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFriendFields(data) {
+      return data.keys().hasOnly([
+        'friendUid',
+        'friendName',
+        'friendFotoBase64',
+        'status',
+        'lastMessage',
+        'lastMessageTimestampMillis',
+        'unreadCount',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasAll([
+        'friendUid',
+        'friendName',
+        'friendFotoBase64',
+        'status',
+        'lastMessage',
+        'lastMessageTimestampMillis',
+        'unreadCount',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidDocId(data.friendUid) &&
+      data.friendName is string && data.friendName.size() >= 1 && data.friendName.size() <= 60 &&
+      data.friendFotoBase64 is string && data.friendFotoBase64.size() <= 120000 &&
+      data.status is string && data.status in ['pending_sent', 'pending_received', 'accepted'] &&
+      data.lastMessage is string && data.lastMessage.size() <= 300 &&
+      data.lastMessageTimestampMillis is int && data.lastMessageTimestampMillis >= 0 &&
+      data.unreadCount is int && data.unreadCount >= 0 && data.unreadCount <= 100000 &&
+      data.createdAt is timestamp && data.createdAt <= request.time &&
+      data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFriendCreate(userId, friendUid) {
+      let data = incoming();
+      return isSignedIn() &&
+        isValidDocId(userId) &&
+        isValidDocId(friendUid) &&
+        userId != friendUid &&
+        isValidFriendFields(data) &&
+        data.friendUid == friendUid &&
+        data.lastMessage == '' &&
+        data.lastMessageTimestampMillis == 0 &&
+        data.unreadCount == 0 &&
+        (
+          (request.auth.uid == userId && data.status == 'pending_sent') ||
+          (request.auth.uid == friendUid && data.status == 'pending_received')
+        );
+    }
+
+    function isValidFriendUpdate(userId, friendUid) {
+      let data = incoming();
+      let prev = existing();
+      let affected = data.diff(prev).affectedKeys();
+      return isSignedIn() &&
+        isValidDocId(userId) &&
+        isValidDocId(friendUid) &&
+        isValidFriendFields(data) &&
+        data.friendUid == prev.friendUid &&
+        data.createdAt == prev.createdAt &&
+        (
+          (request.auth.uid == userId &&
+           prev.status == 'pending_received' &&
+           data.status == 'accepted' &&
+           affected.hasOnly(['status', 'updatedAt'])) ||
+          (request.auth.uid == friendUid &&
+           prev.status == 'pending_sent' &&
+           data.status == 'accepted' &&
+           affected.hasOnly(['status', 'friendName', 'friendFotoBase64', 'updatedAt'])) ||
+          (request.auth.uid == userId &&
+           prev.status == 'accepted' &&
+           data.status == 'accepted' &&
+           affected.hasOnly(['unreadCount', 'updatedAt']) &&
+           data.unreadCount == 0) ||
+          (prev.status == 'accepted' &&
+           data.status == 'accepted' &&
+           affected.hasOnly(['lastMessage', 'lastMessageTimestampMillis', 'unreadCount', 'updatedAt']) &&
+           (
+             (request.auth.uid == userId && data.unreadCount == 0) ||
+             (request.auth.uid == friendUid && data.unreadCount == prev.unreadCount + 1)
+           )) ||
+          (prev.status == 'accepted' &&
+           data.status == 'accepted' &&
+           (request.auth.uid == userId || request.auth.uid == friendUid) &&
+           affected.hasOnly(['lastMessage', 'updatedAt']) &&
+           data.unreadCount == prev.unreadCount &&
+           data.lastMessageTimestampMillis == prev.lastMessageTimestampMillis) ||
+          (prev.status == 'accepted' &&
+           data.status == 'accepted' &&
+           (request.auth.uid == userId || request.auth.uid == friendUid) &&
+           affected.hasOnly(['lastMessage', 'lastMessageTimestampMillis', 'updatedAt']) &&
+           data.unreadCount == prev.unreadCount &&
+           data.lastMessageTimestampMillis <= prev.lastMessageTimestampMillis)
+        );
+    }
+
+    function isChatParticipant(chatData) {
+      return isSignedIn() &&
+        chatData.participantUids is list &&
+        chatData.participantUids.size() == 2 &&
+        request.auth.uid in chatData.participantUids;
+    }
+
+    function areAcceptedFriends(uidA, uidB) {
+      return exists(/databases/$(database)/documents/users/$(uidA)/friends/$(uidB)) &&
+        get(/databases/$(database)/documents/users/$(uidA)/friends/$(uidB)).data.status == 'accepted' &&
+        exists(/databases/$(database)/documents/users/$(uidB)/friends/$(uidA)) &&
+        get(/databases/$(database)/documents/users/$(uidB)/friends/$(uidA)).data.status == 'accepted';
+    }
+
+    function areAcceptedFriendsAfter(uidA, uidB) {
+      return existsAfter(/databases/$(database)/documents/users/$(uidA)/friends/$(uidB)) &&
+        getAfter(/databases/$(database)/documents/users/$(uidA)/friends/$(uidB)).data.status == 'accepted' &&
+        existsAfter(/databases/$(database)/documents/users/$(uidB)/friends/$(uidA)) &&
+        getAfter(/databases/$(database)/documents/users/$(uidB)/friends/$(uidA)).data.status == 'accepted';
+    }
+
+    function isValidChatCreate() {
+      let data = incoming();
+      return data.keys().hasOnly(['participantUids', 'createdAt', 'updatedAt']) &&
+        data.keys().hasAll(['participantUids', 'createdAt', 'updatedAt']) &&
+        isChatParticipant(data) &&
+        data.participantUids[0] is string &&
+        data.participantUids[1] is string &&
+        data.participantUids[0] != data.participantUids[1] &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time &&
+        areAcceptedFriendsAfter(data.participantUids[0], data.participantUids[1]);
+    }
+
+    function isValidDirectMessage(data) {
+      return data.keys().hasOnly(['senderUid', 'recipientUid', 'text', 'timestampMillis', 'createdAt']) &&
+        data.keys().hasAll(['senderUid', 'recipientUid', 'text', 'timestampMillis', 'createdAt']) &&
+        isValidDocId(data.senderUid) &&
+        isValidDocId(data.recipientUid) &&
+        data.senderUid != data.recipientUid &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 1000 &&
+        data.timestampMillis is int && data.timestampMillis > 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidHistoryFields(data) {
+      return data.keys().hasOnly([
+        'workoutTitle',
+        'dateFormatted',
+        'durationMinutes',
+        'completedExerciseNames',
+        'difficulty',
+        'ratingStars',
+        'notes',
+        'pointsEarned',
+        'timestampMillis',
+        'createdAt'
+      ]) &&
+      data.keys().hasAll([
+        'workoutTitle',
+        'dateFormatted',
+        'durationMinutes',
+        'completedExerciseNames',
+        'difficulty',
+        'ratingStars',
+        'notes',
+        'pointsEarned',
+        'timestampMillis',
+        'createdAt'
+      ]) &&
+      data.workoutTitle is string && data.workoutTitle.size() >= 1 && data.workoutTitle.size() <= 120 &&
+      data.dateFormatted is string && data.dateFormatted.size() >= 1 && data.dateFormatted.size() <= 40 &&
+      data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 600 &&
+      data.completedExerciseNames is list && data.completedExerciseNames.size() <= 50 &&
+      (data.completedExerciseNames.size() == 0 || data.completedExerciseNames[0] is string) &&
+      data.difficulty is string && data.difficulty in ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'] &&
+      data.ratingStars is int && data.ratingStars >= 1 && data.ratingStars <= 5 &&
+      data.notes is string && data.notes.size() <= 500 &&
+      data.pointsEarned is int && data.pointsEarned >= 0 && data.pointsEarned <= 10000 &&
+      data.timestampMillis is int && data.timestampMillis > 0 &&
+      data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidSeasonFields(data) {
+      return data.keys().hasOnly([
+        'currentWeekId',
+        'lastClosedWeekId',
+        'lastClosedByUid',
+        'lastWinners',
+        'lastClosedAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasAll([
+        'currentWeekId',
+        'lastClosedWeekId',
+        'lastClosedByUid',
+        'lastWinners',
+        'lastClosedAt',
+        'updatedAt'
+      ]) &&
+      isValidWeekId(data.currentWeekId) &&
+      (data.lastClosedWeekId == '' || isValidWeekId(data.lastClosedWeekId)) &&
+      data.lastClosedByUid is string && data.lastClosedByUid == request.auth.uid &&
+      data.lastWinners is list && data.lastWinners.size() <= 5 &&
+      (data.lastWinners.size() == 0 || data.lastWinners[0] is string) &&
+      data.lastClosedAt is timestamp && data.lastClosedAt <= request.time &&
+      data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdminMember(data, targetUid) {
+      return data.keys().hasOnly([
+        'uid', 'email', 'nome', 'addedByUid', 'addedByEmail', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasAll(['uid', 'email', 'nome', 'addedByUid', 'createdAt', 'updatedAt']) &&
+      data.uid is string && data.uid == targetUid &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+      data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 60 &&
+      data.addedByUid is string && data.addedByUid.size() >= 1 && data.addedByUid.size() <= 128 &&
+      (!('addedByEmail' in data) || (data.addedByEmail is string && data.addedByEmail.size() <= 254)) &&
+      data.createdAt is timestamp && data.createdAt <= request.time &&
+      data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSystemConfig(data) {
+      return data.keys().hasOnly([
+        'chatsBloqueados', 'chatsBloqueioMotivo',
+        'avisoDestaqueAtivo', 'avisoDestaqueTitulo', 'avisoDestaqueTexto',
+        'modoManutencao', 'manutencaoMensagem',
+        'updatedByUid', 'updatedAt'
+      ]) &&
+      data.keys().hasAll([
+        'chatsBloqueados', 'avisoDestaqueAtivo', 'modoManutencao', 'updatedByUid', 'updatedAt'
+      ]) &&
+      data.chatsBloqueados is bool &&
+      (!('chatsBloqueioMotivo' in data) || (data.chatsBloqueioMotivo is string && data.chatsBloqueioMotivo.size() <= 250)) &&
+      data.avisoDestaqueAtivo is bool &&
+      (!('avisoDestaqueTitulo' in data) || (data.avisoDestaqueTitulo is string && data.avisoDestaqueTitulo.size() <= 120)) &&
+      (!('avisoDestaqueTexto' in data) || (data.avisoDestaqueTexto is string && data.avisoDestaqueTexto.size() <= 500)) &&
+      data.modoManutencao is bool &&
+      (!('manutencaoMensagem' in data) || (data.manutencaoMensagem is string && data.manutencaoMensagem.size() <= 300)) &&
+      data.updatedByUid is string && data.updatedByUid == request.auth.uid &&
+      data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBroadcast(data) {
+      return data.keys().hasOnly(['title', 'message', 'senderUid', 'senderName', 'timestampMillis', 'createdAt']) &&
+        data.keys().hasAll(['title', 'message', 'senderUid', 'senderName', 'timestampMillis', 'createdAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 600 &&
+        data.senderUid is string && data.senderUid == request.auth.uid &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60 &&
+        data.timestampMillis is int && data.timestampMillis > 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidAdminLog(data) {
+      return data.keys().hasOnly([
+        'adminUid', 'adminName', 'actionType', 'targetSummary', 'details', 'timestampMillis', 'createdAt'
+      ]) &&
+      data.keys().hasAll([
+        'adminUid', 'adminName', 'actionType', 'targetSummary', 'details', 'timestampMillis', 'createdAt'
+      ]) &&
+      data.adminUid is string && data.adminUid == request.auth.uid &&
+      data.adminName is string && data.adminName.size() >= 1 && data.adminName.size() <= 60 &&
+      data.actionType is string && data.actionType.size() >= 1 && data.actionType.size() <= 60 &&
+      data.targetSummary is string && data.targetSummary.size() <= 200 &&
+      data.details is string && data.details.size() <= 600 &&
+      data.timestampMillis is int && data.timestampMillis > 0 &&
+      data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // Authoritative admin roster (/admins/{targetUid})
+    match /admins/{targetUid} {
+      allow get: if isSignedIn() && isValidDocId(targetUid) && (isOwner(targetUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidDocId(targetUid) && isValidAdminMember(incoming(), targetUid);
+      allow delete: if isAdmin() && isValidDocId(targetUid) && targetUid != request.auth.uid;
+    }
+
+    // Append-only admin audit log (/admin_logs/{logId})
+    match /admin_logs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidDocId(logId) && isValidAdminLog(incoming());
+      allow update, delete: if false;
+    }
+
+    // Global athletes collection (weekly ranking + classes + medals + avatar + 30 achievement counters)
+    match /users/{userId} {
+      allow get, list: if isSignedIn();
+      allow create: if isOwner(userId) && isValidDocId(userId) && isValidUserCreate(userId);
+      allow update: if isValidDocId(userId) && isValidUserUpdate(userId);
+      allow delete: if isOwner(userId) || isAdmin();
+
+      // Private PII subcollection (email) - owner or admin only
+      match /private/{docId} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidDocId(docId) && docId == 'account' && isValidPrivateAccountCreate(userId);
+        allow update: if isOwner(userId) && isValidDocId(docId) && docId == 'account' && isValidPrivateAccountUpdate(userId);
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+
+      // Completed workout history subcollection - owner or admin
+      match /history/{recordId} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidDocId(recordId) && isValidHistoryFields(incoming());
+        allow update: if isOwner(userId) && isValidDocId(recordId) && isValidHistoryFields(incoming()) &&
+          incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+
+      // Friends & pending requests subcollection
+      match /friends/{friendUid} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create: if isValidFriendCreate(userId, friendUid);
+        allow update: if isValidFriendUpdate(userId, friendUid);
+        allow delete: if isOwner(userId) || (isSignedIn() && request.auth.uid == friendUid) || isAdmin();
+      }
+    }
+
+    // Exact-email lookup index (SHA-256 hex key; single-doc get allowed, list prohibited)
+    match /email_index/{emailKey} {
+      allow get: if isSignedIn() && emailKey.size() == 64 && emailKey.matches('^[a-f0-9]{64}$');
+      allow list: if false;
+      allow create, update: if isSignedIn() &&
+        emailKey.size() == 64 &&
+        emailKey.matches('^[a-f0-9]{64}$') &&
+        isValidEmailIndex(incoming());
+      allow delete: if isSignedIn() && ((resource != null && resource.data.uid == request.auth.uid) || isAdmin());
+    }
+
+    // Direct 1-to-1 chats restricted to accepted friends, chat-lock aware, and admin-moderated
+    match /chats/{chatId} {
+      allow get: if isSignedIn() && isValidDocId(chatId) && resource != null && (isChatParticipant(resource.data) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidDocId(chatId) && isValidChatCreate();
+      allow update: if false;
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        allow get, list: if (isSignedIn() &&
+          isValidDocId(chatId) &&
+          isChatParticipant(get(/databases/$(database)/documents/chats/$(chatId)).data)) || isAdmin();
+        allow create: if isSignedIn() &&
+          isValidDocId(chatId) &&
+          isValidDocId(messageId) &&
+          !isChatsLocked() &&
+          isValidDirectMessage(incoming()) &&
+          incoming().senderUid == request.auth.uid &&
+          incoming().recipientUid != request.auth.uid &&
+          isChatParticipant(get(/databases/$(database)/documents/chats/$(chatId)).data) &&
+          incoming().recipientUid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantUids &&
+          areAcceptedFriends(incoming().senderUid, incoming().recipientUid);
+        allow update: if isSignedIn() &&
+          isValidDocId(chatId) &&
+          isValidDocId(messageId) &&
+          !isChatsLocked() &&
+          existing().senderUid == request.auth.uid &&
+          existing().createdAt is timestamp &&
+          request.time <= existing().createdAt + duration.value(10, 'm') &&
+          isChatParticipant(get(/databases/$(database)/documents/chats/$(chatId)).data) &&
+          areAcceptedFriends(existing().senderUid, existing().recipientUid) &&
+          incoming().keys().hasOnly(['senderUid', 'recipientUid', 'text', 'timestampMillis', 'createdAt', 'edited', 'editedAt', 'editedAtMillis']) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['text', 'edited', 'editedAt', 'editedAtMillis']) &&
+          incoming().senderUid == existing().senderUid &&
+          incoming().recipientUid == existing().recipientUid &&
+          incoming().timestampMillis == existing().timestampMillis &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().text is string && incoming().text.size() >= 1 && incoming().text.size() <= 1000 &&
+          incoming().edited == true &&
+          incoming().editedAt is timestamp && incoming().editedAt <= request.time &&
+          incoming().editedAtMillis is int && incoming().editedAtMillis > 0;
+        allow delete: if isAdmin() || (isSignedIn() &&
+          isValidDocId(chatId) &&
+          isValidDocId(messageId) &&
+          existing().senderUid == request.auth.uid &&
+          existing().createdAt is timestamp &&
+          request.time <= existing().createdAt + duration.value(24, 'h') &&
+          isChatParticipant(get(/databases/$(database)/documents/chats/$(chatId)).data) &&
+          areAcceptedFriends(existing().senderUid, existing().recipientUid));
+      }
+    }
+
+    // Singleton weekly season & system configuration documents (/system/season & /system/config)
+    match /system/{docId} {
+      allow get: if isSignedIn() && isValidDocId(docId) && docId in ['season', 'config'];
+      allow list: if isAdmin();
+      allow create: if isValidDocId(docId) && (
+        (docId == 'season' && isSignedIn() &&
+          isValidSeasonFields(incoming()) &&
+          incoming().lastClosedWeekId == '' &&
+          incoming().lastWinners.size() == 0) ||
+        (docId == 'config' && isAdmin() && isValidSystemConfig(incoming()))
+      );
+      allow update: if isValidDocId(docId) && (
+        (docId == 'season' && isSignedIn() &&
+          isValidSeasonFields(incoming()) &&
+          incoming().currentWeekId != existing().currentWeekId &&
+          incoming().lastClosedWeekId == existing().currentWeekId) ||
+        (docId == 'config' && isAdmin() && isValidSystemConfig(incoming()))
+      );
+      allow delete: if false;
+
+      match /broadcasts/{broadcastId} {
+        allow get, list: if isSignedIn() && docId == 'config';
+        allow create: if isAdmin() && docId == 'config' && isValidDocId(broadcastId) && isValidBroadcast(incoming());
+        allow update, delete: if isAdmin() && docId == 'config';
+      }
+    }
+
+    function isValidAnalyticsSession(data, sessionId) {
+      return data.keys().hasOnly([
+        'sessionId', 'uid', 'dateKey', 'monthKey', 'yearKey', 'periodOfDay',
+        'appOpenMinutes', 'workoutMinutes', 'workoutsCompleted',
+        'startedAtMillis', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasAll([
+        'sessionId', 'uid', 'dateKey', 'monthKey', 'yearKey', 'periodOfDay',
+        'appOpenMinutes', 'workoutMinutes', 'workoutsCompleted',
+        'startedAtMillis', 'createdAt', 'updatedAt'
+      ]) &&
+      data.sessionId is string && data.sessionId == sessionId &&
+      data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.dateKey is string && data.dateKey.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$') &&
+      data.monthKey is string && data.monthKey.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])$') &&
+      data.yearKey is string && data.yearKey.matches('^20[2-9][0-9]$') &&
+      data.periodOfDay is string && data.periodOfDay in ['MANHA', 'TARDE', 'FIM_DE_TARDE', 'NOITE', 'MADRUGADA'] &&
+      data.appOpenMinutes is int && data.appOpenMinutes >= 0 && data.appOpenMinutes <= 1440 &&
+      data.workoutMinutes is int && data.workoutMinutes >= 0 && data.workoutMinutes <= 600 &&
+      data.workoutsCompleted is int && data.workoutsCompleted >= 0 && data.workoutsCompleted <= 50 &&
+      data.startedAtMillis is int && data.startedAtMillis > 0 &&
+      data.createdAt is timestamp && data.createdAt <= request.time &&
+      data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidReportSummary(data, summaryId) {
+      return data.keys().hasOnly([
+        'summaryId', 'granularity', 'periodKey', 'totalEntries', 'activeUsersCount',
+        'totalAppOpenMinutes', 'totalWorkoutMinutes', 'peakPeriodOfDay',
+        'generatedByUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasAll([
+        'summaryId', 'granularity', 'periodKey', 'totalEntries', 'activeUsersCount',
+        'totalAppOpenMinutes', 'totalWorkoutMinutes', 'peakPeriodOfDay',
+        'generatedByUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.summaryId is string && data.summaryId == summaryId &&
+      data.granularity is string && data.granularity in ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY', 'SNAPSHOT'] &&
+      data.periodKey is string && data.periodKey.size() >= 1 && data.periodKey.size() <= 20 &&
+      data.totalEntries is int && data.totalEntries >= 0 &&
+      data.activeUsersCount is int && data.activeUsersCount >= 0 &&
+      data.totalAppOpenMinutes is int && data.totalAppOpenMinutes >= 0 &&
+      data.totalWorkoutMinutes is int && data.totalWorkoutMinutes >= 0 &&
+      data.peakPeriodOfDay is string && data.peakPeriodOfDay in ['MANHA', 'TARDE', 'FIM_DE_TARDE', 'NOITE', 'MADRUGADA', 'NONE'] &&
+      data.generatedByUid is string && data.generatedByUid == request.auth.uid &&
+      data.createdAt is timestamp && data.createdAt <= request.time &&
+      data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDenunciaCreate(data, denunciaId) {
+      return data.keys().hasOnly([
+        'denunciaId', 'type', 'status', 'reporterUid', 'reporterName',
+        'targetUid', 'targetName', 'title', 'description',
+        'adminNotes', 'reviewedByUid', 'createdAtMillis', 'updatedAtMillis',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasAll([
+        'denunciaId', 'type', 'status', 'reporterUid', 'reporterName',
+        'targetUid', 'targetName', 'title', 'description',
+        'adminNotes', 'reviewedByUid', 'createdAtMillis', 'updatedAtMillis',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.denunciaId is string && data.denunciaId == denunciaId &&
+      data.type is string && data.type in ['BUG', 'USER'] &&
+      data.status is string && data.status == 'OPEN' &&
+      data.reporterUid is string && data.reporterUid == request.auth.uid &&
+      data.reporterName is string && data.reporterName.size() >= 1 && data.reporterName.size() <= 60 &&
+      data.targetUid is string && data.targetUid.size() <= 128 &&
+      data.targetName is string && data.targetName.size() <= 60 &&
+      (data.type == 'BUG' || (data.targetUid.size() >= 1 && data.targetUid != request.auth.uid)) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+      data.description is string && data.description.size() >= 1 && data.description.size() <= 1000 &&
+      data.adminNotes is string && data.adminNotes == '' &&
+      data.reviewedByUid is string && data.reviewedByUid == '' &&
+      data.createdAtMillis is int && data.createdAtMillis > 0 &&
+      data.updatedAtMillis is int && data.updatedAtMillis >= data.createdAtMillis &&
+      data.createdAt is timestamp && data.createdAt <= request.time &&
+      data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDenunciaAdminUpdate(data, prev) {
+      return data.diff(prev).affectedKeys().hasOnly([
+        'status', 'adminNotes', 'reviewedByUid', 'updatedAtMillis', 'updatedAt'
+      ]) &&
+      data.status is string && data.status in ['OPEN', 'IN_REVIEW', 'RESOLVED', 'DISMISSED'] &&
+      data.adminNotes is string && data.adminNotes.size() <= 600 &&
+      data.reviewedByUid is string && data.reviewedByUid == request.auth.uid &&
+      data.updatedAtMillis is int && data.updatedAtMillis >= prev.createdAtMillis &&
+      data.createdAt == prev.createdAt &&
+      data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Usage & session telemetry: owner write-only, strict admin-only read/list
+    match /analytics_sessions/{sessionId} {
+      allow get, list: if isAdmin();
+      allow create: if isSignedIn() && isValidDocId(sessionId) &&
+        isValidAnalyticsSession(incoming(), sessionId) &&
+        incoming().uid == request.auth.uid;
+      allow update: if isSignedIn() && isValidDocId(sessionId) &&
+        isValidAnalyticsSession(incoming(), sessionId) &&
+        existing().uid == request.auth.uid &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().startedAtMillis == existing().startedAtMillis;
+      allow delete: if isAdmin();
+    }
+
+    // Aggregated admin reports: strictly admin-only read and write
+    match /reports_summaries/{summaryId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidDocId(summaryId) && isValidReportSummary(incoming(), summaryId);
+      allow update: if isAdmin() && isValidDocId(summaryId) && isValidReportSummary(incoming(), summaryId) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin();
+    }
+
+    // Bug reports & user moderation reports: any active user can submit OPEN report; admins list & moderate
+    match /denuncias/{denunciaId} {
+      allow get: if isAdmin() || (isSignedIn() && isValidDocId(denunciaId) && resource != null && existing().reporterUid == request.auth.uid);
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidDocId(denunciaId) &&
+        (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('banido', false) == false) &&
+        isValidDenunciaCreate(incoming(), denunciaId);
+      allow update: if isAdmin() && isValidDocId(denunciaId) && isValidDenunciaAdminUpdate(incoming(), existing());
+      allow delete: if isAdmin();
+    }
+
+    function isValidAuthorizedAccount(data, emailKey) {
+      return data.keys().hasOnly([
+        'emailKey', 'email', 'presetRole', 'active',
+        'addedByUid', 'addedByEmail', 'createdAtMillis', 'updatedAtMillis',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasAll([
+        'emailKey', 'email', 'presetRole', 'active',
+        'addedByUid', 'addedByEmail', 'createdAtMillis', 'updatedAtMillis',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.emailKey is string && data.emailKey == emailKey &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+      data.presetRole is string && data.presetRole in ['user', 'professor', 'admin'] &&
+      data.active is bool &&
+      data.addedByUid is string && data.addedByUid.size() >= 1 && data.addedByUid.size() <= 128 &&
+      data.addedByEmail is string && data.addedByEmail.size() <= 254 &&
+      data.createdAtMillis is int && data.createdAtMillis >= 0 &&
+      data.updatedAtMillis is int && data.updatedAtMillis >= data.createdAtMillis &&
+      data.createdAt is timestamp && data.createdAt <= request.time &&
+      data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // School allowlist: ADMs manage all entries; signed-in user may only get a specific SHA-256 key doc to verify own authorization
+    match /authorized_accounts/{emailKey} {
+      allow get: if isAdmin() || (isSignedIn() && isValidSha256HexKey(emailKey));
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidSha256HexKey(emailKey) &&
+        isValidAuthorizedAccount(incoming(), emailKey) &&
+        incoming().addedByUid == request.auth.uid;
+      allow update: if isAdmin() && isValidSha256HexKey(emailKey) &&
+        isValidAuthorizedAccount(incoming(), emailKey) &&
+        incoming().emailKey == existing().emailKey &&
+        incoming().email == existing().email &&
+        incoming().createdAtMillis == existing().createdAtMillis &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidSha256HexKey(emailKey);
+    }
+  }
+}

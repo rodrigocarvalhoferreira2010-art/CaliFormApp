@@ -1,5 +1,6 @@
 package com.example.caliform.ui.screens
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,12 +15,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
@@ -28,13 +27,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,11 +42,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.caliform.model.DifficultyLevel
+import com.example.caliform.i18n.AppLanguage
+import com.example.caliform.i18n.AppStrings
+import com.example.caliform.i18n.LocalAppLanguage
+import com.example.caliform.i18n.LocalAppStrings
 import com.example.caliform.model.HistoryRecord
 import com.example.caliform.model.UserProfile
 import com.example.ui.theme.CaliBorder
-import com.example.ui.theme.CaliElectricCyan
 import com.example.ui.theme.CaliNeonLime
 import com.example.ui.theme.CaliSurfaceCard
 import com.example.ui.theme.CaliSurfaceDark
@@ -58,17 +56,24 @@ import com.example.ui.theme.CaliSurfaceElevated
 import com.example.ui.theme.CaliTextMuted
 import com.example.ui.theme.CaliTextPrimary
 import com.example.ui.theme.CaliTextSecondary
+import com.example.ui.theme.CaliThemeOrange
+import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Calendar
+import java.util.Date
 
 @Composable
 fun HistoryScreen(
     currentUser: UserProfile,
     historyList: List<HistoryRecord>,
     onClearHistory: () -> Unit,
-    onManualLog: (title: String, duration: Int, diff: DifficultyLevel, rating: Int, notes: String) -> Unit,
     onRepeatWorkout: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var showManualDialog by remember { mutableStateOf(false) }
+    val strings = LocalAppStrings.current
+    val language = LocalAppLanguage.current
     var showClearConfirm by remember { mutableStateOf(false) }
 
     Column(
@@ -76,7 +81,7 @@ fun HistoryScreen(
             .fillMaxSize()
             .background(CaliSurfaceDark)
     ) {
-        // Estatísticas do Aluno
+        // Estatísticas do Aluno (exclusivas de treinos cronometrados e missões IA)
         Card(
             colors = CardDefaults.cardColors(containerColor = CaliSurfaceCard),
             shape = RoundedCornerShape(16.dp),
@@ -86,54 +91,19 @@ fun HistoryScreen(
                 .border(1.dp, CaliBorder, RoundedCornerShape(16.dp))
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "HISTÓRICO DE ${currentUser.name.uppercase()}",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Black,
-                            color = CaliElectricCyan,
-                            letterSpacing = 1.sp
-                        )
-                        Text(
-                            text = "Registo de Treinos no Parque",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = CaliTextPrimary
-                        )
-                    }
-
-                    Button(
-                        onClick = { showManualDialog = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = CaliSurfaceElevated),
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                        modifier = Modifier
-                            .height(36.dp)
-                            .border(1.dp, CaliNeonLime, RoundedCornerShape(10.dp))
-                            .testTag("log_manual_workout_button")
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = "Registar treino",
-                                tint = CaliNeonLime,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Registo Manual",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = CaliNeonLime
-                            )
-                        }
-                    }
-                }
+                Text(
+                    text = "${strings.historyHeaderPrefix} • ${currentUser.name.uppercase()}",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Black,
+                    color = CaliThemeOrange,
+                    letterSpacing = 0.8.sp
+                )
+                Text(
+                    text = strings.historyTitle,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = CaliTextPrimary
+                )
 
                 Spacer(modifier = Modifier.height(14.dp))
 
@@ -141,10 +111,10 @@ fun HistoryScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
-                    HistoryStat(label = "Concluídos", value = "${currentUser.totalWorkoutsCompleted}")
-                    HistoryStat(label = "Minutos", value = "${currentUser.totalMinutesTrained}m")
-                    HistoryStat(label = "Sequência", value = "${currentUser.currentStreakDays}d 🔥")
-                    HistoryStat(label = "Dominados", value = "${currentUser.masteredExerciseIds.size}")
+                    HistoryStat(label = strings.completedLabel, value = "${currentUser.totalWorkoutsCompleted}")
+                    HistoryStat(label = strings.statMinutes, value = "${currentUser.totalMinutesTrained}m")
+                    HistoryStat(label = strings.statStreak, value = "${currentUser.currentStreakDays} ${strings.daysUnit}")
+                    HistoryStat(label = strings.statMastered, value = "${currentUser.masteredExerciseIds.size}")
                 }
             }
         }
@@ -158,21 +128,22 @@ fun HistoryScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "${historyList.size} SESSÕES REGISTADAS",
-                fontSize = 11.sp,
+                text = "${historyList.size} ${strings.sessionsCountSuffix}",
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Black,
                 color = CaliTextMuted,
-                letterSpacing = 1.sp
+                letterSpacing = 0.8.sp
             )
 
             if (historyList.isNotEmpty()) {
                 Text(
-                    text = "Limpar Tudo",
-                    fontSize = 11.sp,
+                    text = strings.clearAllText,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFEF4444),
+                    color = Color(0xFFFF5252),
                     modifier = Modifier
                         .clickable { showClearConfirm = true }
+                        .padding(vertical = 8.dp, horizontal = 4.dp)
                         .testTag("clear_history_button")
                 )
             }
@@ -194,15 +165,16 @@ fun HistoryScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Ainda não tens treinos registados",
+                        text = strings.noWorkoutsRecorded,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
+                        fontSize = 16.sp,
                         color = CaliTextPrimary
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Inicia qualquer treino de 5 min, 15 min ou 1h para gravar o teu primeiro registo!",
-                        fontSize = 12.sp,
+                        text = strings.doWorkoutToRecord,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = CaliTextSecondary
                     )
                 }
@@ -218,6 +190,8 @@ fun HistoryScreen(
                 items(historyList, key = { it.id }) { record ->
                     HistoryCardPt(
                         record = record,
+                        strings = strings,
+                        language = language,
                         onRepeat = { onRepeatWorkout(record.workoutTitle) }
                     )
                 }
@@ -225,117 +199,15 @@ fun HistoryScreen(
         }
     }
 
-    // Modal de Registo Manual
-    if (showManualDialog) {
-        var manualTitle by remember { mutableStateOf("Treino Livre no Parque") }
-        var manualDuration by remember { mutableIntStateOf(20) }
-        var manualNotes by remember { mutableStateOf("Trabalhei na barra de 1.75m e fiz fundos nas barras de 1m.") }
-        var manualDifficulty by remember { mutableStateOf(DifficultyLevel.INTERMEDIATE) }
-
-        AlertDialog(
-            onDismissRequest = { showManualDialog = false },
-            containerColor = CaliSurfaceDark,
-            title = {
-                Text(
-                    text = "Registar Treino de Calistenia",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
-                    color = CaliTextPrimary
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "Adiciona treinos livres realizados nas barras ou em casa:",
-                        fontSize = 12.sp,
-                        color = CaliTextSecondary
-                    )
-
-                    OutlinedTextField(
-                        value = manualTitle,
-                        onValueChange = { manualTitle = it },
-                        label = { Text("Nome da Sessão", fontSize = 11.sp) },
-                        singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = CaliTextPrimary,
-                            unfocusedTextColor = CaliTextPrimary,
-                            focusedBorderColor = CaliNeonLime,
-                            unfocusedBorderColor = CaliBorder
-                        )
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf(5, 15, 30, 60).forEach { dur ->
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(if (manualDuration == dur) CaliNeonLime else CaliSurfaceElevated)
-                                    .clickable { manualDuration = dur }
-                                    .padding(vertical = 8.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = if (dur == 60) "1h" else "${dur}m",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (manualDuration == dur) Color(0xFF0F1115) else CaliTextPrimary
-                                )
-                            }
-                        }
-                    }
-
-                    OutlinedTextField(
-                        value = manualNotes,
-                        onValueChange = { manualNotes = it },
-                        label = { Text("Notas do Aluno / Sensações", fontSize = 11.sp) },
-                        maxLines = 3,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = CaliTextPrimary,
-                            unfocusedTextColor = CaliTextPrimary,
-                            focusedBorderColor = CaliNeonLime,
-                            unfocusedBorderColor = CaliBorder
-                        )
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onManualLog(
-                            manualTitle,
-                            manualDuration,
-                            manualDifficulty,
-                            5,
-                            manualNotes
-                        )
-                        showManualDialog = false
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = CaliNeonLime)
-                ) {
-                    Text("Gravar", color = Color(0xFF0F1115), fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showManualDialog = false }) {
-                    Text("Cancelar", color = CaliTextSecondary)
-                }
-            }
-        )
-    }
-
     if (showClearConfirm) {
         AlertDialog(
             onDismissRequest = { showClearConfirm = false },
             containerColor = CaliSurfaceDark,
             title = {
-                Text("Limpar Todo o Histórico?", color = CaliTextPrimary, fontWeight = FontWeight.Bold)
+                Text(strings.clearHistoryDialogTitle, color = CaliTextPrimary, fontWeight = FontWeight.Bold)
             },
             text = {
-                Text("Esta ação irá remover todas as sessões guardadas do teu perfil de aluno.", color = CaliTextSecondary)
+                Text(strings.clearHistoryDialogBody, color = CaliTextSecondary)
             },
             confirmButton = {
                 Button(
@@ -345,12 +217,12 @@ fun HistoryScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444))
                 ) {
-                    Text("Limpar", color = Color.White)
+                    Text(strings.clearAction, color = Color.White, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearConfirm = false }) {
-                    Text("Cancelar", color = CaliTextSecondary)
+                    Text(strings.cancelAction, color = CaliTextSecondary)
                 }
             }
         )
@@ -360,6 +232,8 @@ fun HistoryScreen(
 @Composable
 fun HistoryCardPt(
     record: HistoryRecord,
+    strings: AppStrings = LocalAppStrings.current,
+    language: AppLanguage = LocalAppLanguage.current,
     onRepeat: () -> Unit
 ) {
     Card(
@@ -377,21 +251,21 @@ fun HistoryCardPt(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = record.dateFormatted,
-                    fontSize = 11.sp,
+                    text = formatHistoryRecordDate(record.timestampMillis, strings, language),
+                    fontSize = 12.sp,
                     color = CaliTextMuted,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.SemiBold
                 )
 
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
                         .background(CaliNeonLime.copy(alpha = 0.2f))
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
                         text = "${record.durationMinutes} MIN",
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Black,
                         color = CaliNeonLime
                     )
@@ -413,7 +287,7 @@ fun HistoryCardPt(
                         imageVector = Icons.Default.Star,
                         contentDescription = null,
                         tint = if (star <= record.ratingStars) CaliNeonLime else CaliBorder,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(15.dp)
                     )
                 }
             }
@@ -422,8 +296,9 @@ fun HistoryCardPt(
 
             if (record.completedExerciseNames.isNotEmpty()) {
                 Text(
-                    text = "Exercícios Realizados: " + record.completedExerciseNames.joinToString(", "),
-                    fontSize = 12.sp,
+                    text = record.completedExerciseNames.joinToString(", "),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = CaliTextSecondary,
                     maxLines = 2
                 )
@@ -436,11 +311,12 @@ fun HistoryCardPt(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
                         .background(CaliSurfaceElevated)
-                        .padding(8.dp)
+                        .padding(10.dp)
                 ) {
                     Text(
                         text = "\"${record.notes}\"",
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
                         fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                         color = CaliTextPrimary
                     )
@@ -461,8 +337,56 @@ private fun HistoryStat(label: String, value: String) {
         )
         Text(
             text = label,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
             color = CaliTextSecondary
         )
     }
+}
+
+private fun formatHistoryRecordDate(
+    timestampMillis: Long,
+    strings: AppStrings,
+    language: AppLanguage
+): String {
+    val cal = Calendar.getInstance()
+    val nowYear = cal.get(Calendar.YEAR)
+    val nowDay = cal.get(Calendar.DAY_OF_YEAR)
+
+    val recCal = Calendar.getInstance().apply { timeInMillis = timestampMillis }
+    val recYear = recCal.get(Calendar.YEAR)
+    val recDay = recCal.get(Calendar.DAY_OF_YEAR)
+
+    val locale = language.javaLocale()
+    val (datePart, timeStr) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val zoned = Instant.ofEpochMilli(timestampMillis).atZone(ZoneId.systemDefault())
+        zoned.format(DateTimeFormatter.ofPattern("dd/MM", locale)) to
+            zoned.format(DateTimeFormatter.ofPattern("HH:mm", locale))
+    } else {
+        val dt = Date(timestampMillis)
+        SimpleDateFormat("dd/MM", locale).format(dt) to
+            SimpleDateFormat("HH:mm", locale).format(dt)
+    }
+
+    if (nowYear == recYear && nowDay == recDay) {
+        return "${strings.todayLabel} • $timeStr"
+    }
+    val yesterdayCal = (cal.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -1) }
+    if (yesterdayCal.get(Calendar.YEAR) == recYear &&
+        yesterdayCal.get(Calendar.DAY_OF_YEAR) == recDay
+    ) {
+        return "${strings.yesterdayLabel} • $timeStr"
+    }
+
+    val dayAbbrev = when (recCal.get(Calendar.DAY_OF_WEEK)) {
+        Calendar.MONDAY -> strings.weekDays.getOrElse(0) { "Seg" }
+        Calendar.TUESDAY -> strings.weekDays.getOrElse(1) { "Ter" }
+        Calendar.WEDNESDAY -> strings.weekDays.getOrElse(2) { "Qua" }
+        Calendar.THURSDAY -> strings.weekDays.getOrElse(3) { "Qui" }
+        Calendar.FRIDAY -> strings.weekDays.getOrElse(4) { "Sex" }
+        Calendar.SATURDAY -> strings.weekDays.getOrElse(5) { "Sáb" }
+        Calendar.SUNDAY -> strings.weekDays.getOrElse(6) { "Dom" }
+        else -> ""
+    }
+    return "$dayAbbrev, $datePart • $timeStr"
 }

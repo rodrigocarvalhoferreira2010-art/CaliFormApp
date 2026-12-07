@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -58,8 +59,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.caliform.i18n.LocalAppStrings
 import com.example.caliform.model.Exercise
-import com.example.caliform.ui.components.ExerciseVisualizer
+import com.example.caliform.ui.components.Exercise3DViewer
 import com.example.ui.theme.CaliBorder
 import com.example.ui.theme.CaliElectricCyan
 import com.example.ui.theme.CaliNeonLime
@@ -69,6 +71,8 @@ import com.example.ui.theme.CaliSurfaceElevated
 import com.example.ui.theme.CaliTextMuted
 import com.example.ui.theme.CaliTextPrimary
 import com.example.ui.theme.CaliTextSecondary
+import com.example.ui.theme.CaliThemeOrange
+import com.example.ui.theme.CaliThemeRed
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,6 +86,7 @@ fun ExerciseDetailScreen(
 ) {
     var selectedTab by remember { mutableIntStateOf(0) } // 0: Passos, 1: Pistas & Erros, 2: Prática
     val scrollState = rememberScrollState()
+    val strings = LocalAppStrings.current
 
     var timerRunning by remember { mutableStateOf(false) }
     var secondsRemaining by remember { mutableIntStateOf(45) }
@@ -114,7 +119,7 @@ fun ExerciseDetailScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Voltar",
+                            contentDescription = strings.backDesc,
                             tint = CaliTextPrimary
                         )
                     }
@@ -144,14 +149,14 @@ fun ExerciseDetailScreen(
                     ) {
                         Icon(
                             imageVector = if (isMastered) Icons.Default.CheckCircle else Icons.Default.Check,
-                            contentDescription = "Estado de domínio",
+                            contentDescription = strings.masteryDesc,
                             tint = if (isMastered) CaliNeonLime else CaliTextSecondary,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = if (isMastered) "Dominado" else "Marcar Dominado",
-                            fontSize = 11.sp,
+                            text = if (isMastered) strings.masteredLabel else strings.masterLabel,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isMastered) CaliNeonLime else CaliTextSecondary
                         )
@@ -168,12 +173,13 @@ fun ExerciseDetailScreen(
                 .verticalScroll(scrollState)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            // Visualizador Animado da Mecânica
-            ExerciseVisualizer(
+            // Visualizador Interativo 3D da Mecânica
+            Exercise3DViewer(
+                exerciseId = exercise.id,
                 visualType = exercise.visualType,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(190.dp)
+                    .height(290.dp)
             )
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -192,18 +198,18 @@ fun ExerciseDetailScreen(
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        text = exercise.difficulty.displayName.uppercase(),
+                        text = strings.difficultyLabel(exercise.difficulty).uppercase(),
                         color = Color(exercise.difficulty.colorHex),
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Black
                     )
                 }
 
                 Text(
                     text = exercise.targetRepsOrHold,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = CaliNeonLime
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = CaliThemeOrange
                 )
             }
 
@@ -218,7 +224,8 @@ fun ExerciseDetailScreen(
 
             Text(
                 text = exercise.subtitle,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
                 color = CaliTextSecondary
             )
 
@@ -245,16 +252,16 @@ fun ExerciseDetailScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
-                            text = "EQUIPAMENTO NECESSÁRIO NO PARQUE:",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = CaliElectricCyan,
-                            letterSpacing = 0.8.sp
+                            text = strings.equipmentSectionLabel,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Black,
+                            color = CaliThemeOrange,
+                            letterSpacing = 0.6.sp
                         )
                         Text(
-                            text = exercise.equipmentNeeded.joinToString(" + ") { it.displayName },
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            text = exercise.equipmentNeeded.joinToString(" + ") { strings.equipmentDisplayLabel(it) },
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
                             color = CaliTextPrimary
                         )
                     }
@@ -273,33 +280,34 @@ fun ExerciseDetailScreen(
                     .padding(12.dp)
             ) {
                 Text(
-                    text = "MÚSCULOS TRABALHADOS",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
+                    text = strings.musclesHeader,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Black,
                     color = CaliTextMuted,
-                    letterSpacing = 1.sp
+                    letterSpacing = 0.8.sp
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row {
                     Text(
-                        text = "Principal: ",
-                        fontSize = 12.sp,
+                        text = strings.primaryMusclesLabel,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
-                        color = CaliNeonLime
+                        color = CaliThemeOrange
                     )
                     Text(
                         text = exercise.primaryMuscles.joinToString(", "),
-                        fontSize = 12.sp,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = CaliTextPrimary
                     )
                 }
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(3.dp))
                 Row {
                     Text(
-                        text = "Secundário: ",
+                        text = strings.secondaryMusclesLabel,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = CaliElectricCyan
+                        color = CaliTextSecondary
                     )
                     Text(
                         text = exercise.secondaryMuscles.joinToString(", "),
@@ -315,44 +323,50 @@ fun ExerciseDetailScreen(
             TabRow(
                 selectedTabIndex = selectedTab,
                 containerColor = CaliSurfaceDark,
-                contentColor = CaliNeonLime,
+                contentColor = CaliTextPrimary,
                 indicator = { tabPositions ->
                     TabRowDefaults.SecondaryIndicator(
                         Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
-                        color = CaliNeonLime
+                        color = CaliThemeRed
                     )
                 }
             ) {
                 Tab(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
+                    selectedContentColor = CaliTextPrimary,
+                    unselectedContentColor = CaliTextMuted,
                     text = {
                         Text(
-                            text = "Passos da Técnica",
-                            fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal,
-                            fontSize = 12.sp
+                            text = strings.tabTechnique,
+                            fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.SemiBold,
+                            fontSize = 13.sp
                         )
                     }
                 )
                 Tab(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
+                    selectedContentColor = CaliTextPrimary,
+                    unselectedContentColor = CaliTextMuted,
                     text = {
                         Text(
-                            text = "Pistas & Erros",
-                            fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal,
-                            fontSize = 12.sp
+                            text = strings.tabCuesMistakes,
+                            fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.SemiBold,
+                            fontSize = 13.sp
                         )
                     }
                 )
                 Tab(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
+                    selectedContentColor = CaliTextPrimary,
+                    unselectedContentColor = CaliTextMuted,
                     text = {
                         Text(
-                            text = "Cronómetro",
-                            fontWeight = if (selectedTab == 2) FontWeight.Bold else FontWeight.Normal,
-                            fontSize = 12.sp
+                            text = strings.tabTimer,
+                            fontWeight = if (selectedTab == 2) FontWeight.Bold else FontWeight.SemiBold,
+                            fontSize = 13.sp
                         )
                     }
                 )
@@ -363,7 +377,7 @@ fun ExerciseDetailScreen(
             when (selectedTab) {
                 0 -> {
                     InstructionSectionPt(
-                        badgeTitle = "FASE 1: POSICIONAMENTO & PREPARAÇÃO",
+                        badgeTitle = strings.phaseSetupHeader,
                         items = exercise.setupSteps,
                         accentColor = CaliElectricCyan
                     )
@@ -371,7 +385,7 @@ fun ExerciseDetailScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     InstructionSectionPt(
-                        badgeTitle = "FASE 2: EXECUÇÃO & CONTROLO MOTOR",
+                        badgeTitle = strings.phaseExecutionHeader,
                         items = exercise.executionSteps,
                         accentColor = CaliNeonLime
                     )
@@ -387,15 +401,16 @@ fun ExerciseDetailScreen(
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(
-                                text = "🫁 RESPIRAÇÃO & PRESSÃO INTRA-ABDOMINAL",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
+                                text = strings.breathingHeader,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Black,
                                 color = CaliElectricCyan
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = exercise.breathingTip,
-                                fontSize = 12.sp,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
                                 color = CaliTextPrimary
                             )
                         }
@@ -415,15 +430,15 @@ fun ExerciseDetailScreen(
                                 Icon(
                                     imageVector = Icons.Default.Info,
                                     contentDescription = null,
-                                    tint = CaliNeonLime,
+                                    tint = CaliThemeOrange,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "PISTAS ESSENCIAIS DO TREINADOR",
-                                    fontSize = 11.sp,
+                                    text = strings.coachCuesHeader,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Black,
-                                    color = CaliNeonLime
+                                    color = CaliThemeOrange
                                 )
                             }
                             Spacer(modifier = Modifier.height(8.dp))
@@ -434,14 +449,15 @@ fun ExerciseDetailScreen(
                                 ) {
                                     Text(
                                         text = "• ",
-                                        color = CaliNeonLime,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp
+                                        color = CaliThemeOrange,
+                                        fontWeight = FontWeight.Black,
+                                        fontSize = 14.sp
                                     )
                                     Text(
                                         text = cue,
                                         color = CaliTextPrimary,
-                                        fontSize = 12.sp
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold
                                     )
                                 }
                             }
@@ -455,22 +471,22 @@ fun ExerciseDetailScreen(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.dp, Color(0xFFEF4444).copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                            .border(1.dp, Color(0xFFFF5252).copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Default.Warning,
                                     contentDescription = null,
-                                    tint = Color(0xFFEF4444),
+                                    tint = Color(0xFFFF5252),
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "ERROS COMUNS A EVITAR NO PARQUE",
-                                    fontSize = 11.sp,
+                                    text = strings.mistakesHeader,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Black,
-                                    color = Color(0xFFEF4444)
+                                    color = Color(0xFFFF5252)
                                 )
                             }
                             Spacer(modifier = Modifier.height(8.dp))
@@ -480,15 +496,16 @@ fun ExerciseDetailScreen(
                                     verticalAlignment = Alignment.Top
                                 ) {
                                     Text(
-                                        text = "✕ ",
-                                        color = Color(0xFFEF4444),
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 12.sp
+                                        text = "- ",
+                                        color = Color(0xFFFF5252),
+                                        fontWeight = FontWeight.Black,
+                                        fontSize = 14.sp
                                     )
                                     Text(
                                         text = mistake,
-                                        color = CaliTextSecondary,
-                                        fontSize = 12.sp
+                                        color = CaliTextPrimary,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold
                                     )
                                 }
                             }
@@ -511,16 +528,17 @@ fun ExerciseDetailScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "CRONÓMETRO DE PRÁTICA E SÉRIE",
-                                fontSize = 11.sp,
+                                text = strings.setTimerHeader,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Black,
                                 color = CaliElectricCyan,
-                                letterSpacing = 1.sp
+                                letterSpacing = 0.8.sp
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Treina as repetições ou sustentação estática com cadência estrita.",
-                                fontSize = 12.sp,
+                                text = strings.setTimerSubtitle,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
                                 color = CaliTextSecondary
                             )
 
@@ -528,7 +546,7 @@ fun ExerciseDetailScreen(
 
                             Box(
                                 modifier = Modifier
-                                    .size(120.dp)
+                                    .size(124.dp)
                                     .clip(CircleShape)
                                     .background(CaliSurfaceElevated)
                                     .border(
@@ -548,9 +566,9 @@ fun ExerciseDetailScreen(
                                         color = if (timerRunning) CaliNeonLime else CaliTextPrimary
                                     )
                                     Text(
-                                        text = if (timerRunning) "EM PRÁTICA" else "PRONTO",
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.Bold,
+                                        text = if (timerRunning) strings.timerActive else strings.timerReady,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Black,
                                         color = if (timerRunning) CaliNeonLime else CaliTextSecondary
                                     )
                                 }
@@ -567,7 +585,7 @@ fun ExerciseDetailScreen(
                                     Box(
                                         modifier = Modifier
                                             .weight(1f)
-                                            .height(36.dp)
+                                            .height(48.dp)
                                             .clip(RoundedCornerShape(8.dp))
                                             .background(if (isSel) CaliNeonLime else CaliSurfaceElevated)
                                             .border(
@@ -584,9 +602,9 @@ fun ExerciseDetailScreen(
                                     ) {
                                         Text(
                                             text = "${sec}s",
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (isSel) Color(0xFF0F1115) else CaliTextPrimary
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Black,
+                                            color = if (isSel) Color.White else CaliTextPrimary
                                         )
                                     }
                                 }
@@ -605,20 +623,21 @@ fun ExerciseDetailScreen(
                                     ),
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier
-                                        .height(44.dp)
+                                        .height(48.dp)
                                         .testTag("practice_timer_start_button")
                                 ) {
                                     Icon(
                                         imageVector = if (timerRunning) Icons.Default.Stop else Icons.Default.PlayArrow,
                                         contentDescription = null,
-                                        tint = Color(0xFF0F1115),
+                                        tint = Color.White,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = if (timerRunning) "PAUSAR" else "INICIAR SÉRIE",
+                                        text = if (timerRunning) strings.timerPause else strings.timerStart,
                                         fontWeight = FontWeight.Black,
-                                        color = Color(0xFF0F1115)
+                                        fontSize = 13.sp,
+                                        color = Color.White
                                     )
                                 }
 
@@ -628,12 +647,13 @@ fun ExerciseDetailScreen(
                                         secondsRemaining = practiceTargetSec
                                     },
                                     modifier = Modifier
+                                        .size(48.dp)
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(CaliSurfaceElevated)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Refresh,
-                                        contentDescription = "Reiniciar",
+                                        contentDescription = strings.timerResetDesc,
                                         tint = CaliTextPrimary
                                     )
                                 }
@@ -655,17 +675,17 @@ fun ExerciseDetailScreen(
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        text = "ÁRVORE DE PROGRESSÃO DE CALISTENIA",
-                        fontSize = 10.sp,
+                        text = strings.progressionHeader,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Black,
                         color = CaliNeonLime,
-                        letterSpacing = 1.sp
+                        letterSpacing = 0.8.sp
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = exercise.progressionStep,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
                         color = CaliTextPrimary
                     )
 
@@ -678,39 +698,45 @@ fun ExerciseDetailScreen(
                         if (exercise.previousProgression != null) {
                             Box(
                                 modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(CaliSurfaceElevated)
+                                    .border(1.dp, CaliBorder, RoundedCornerShape(8.dp))
                                     .clickable { onNavigateToExercise(exercise.previousProgression) }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "← Variação Mais Fácil",
-                                    fontSize = 11.sp,
+                                    text = strings.easierPrev,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = CaliElectricCyan
+                                    color = CaliTextPrimary
                                 )
                             }
                         } else {
-                            Text(text = "Variação Base", fontSize = 11.sp, color = CaliTextMuted)
+                            Text(text = strings.baseLevel, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CaliTextMuted)
                         }
 
                         if (exercise.nextProgression != null) {
                             Box(
                                 modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(CaliSurfaceElevated)
+                                    .border(1.dp, CaliThemeOrange.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
                                     .clickable { onNavigateToExercise(exercise.nextProgression) }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "Próxima Habilidade →",
-                                    fontSize = 11.sp,
+                                    text = strings.harderNext,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = CaliNeonLime
+                                    color = CaliThemeOrange
                                 )
                             }
                         } else {
-                            Text(text = "Nível Supremo", fontSize = 11.sp, color = CaliNeonLime)
+                            Text(text = strings.maxLevel, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = CaliThemeOrange)
                         }
                     }
                 }
@@ -737,10 +763,10 @@ private fun InstructionSectionPt(
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
                 text = badgeTitle,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Black,
                 color = accentColor,
-                letterSpacing = 1.sp
+                letterSpacing = 0.8.sp
             )
             Spacer(modifier = Modifier.height(8.dp))
             items.forEachIndexed { index, step ->
@@ -750,22 +776,23 @@ private fun InstructionSectionPt(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(18.dp)
+                            .size(22.dp)
                             .clip(CircleShape)
                             .background(accentColor.copy(alpha = 0.2f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = "${index + 1}",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Black,
                             color = accentColor
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = step,
-                        fontSize = 12.sp,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = CaliTextPrimary
                     )
                 }
