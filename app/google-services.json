@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "279829059199",
+    "project_id": "caliform-8ba84",
+    "storage_bucket": "caliform-8ba84.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:279829059199:android:2073a7f6de765d7a78114a",
+        "android_client_info": {
+          "package_name": "com.example"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "279829059199-ftmv929r0erct2fea6v755iglsvu72kf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example",
+            "certificate_hash": "9e917eb449f9f57f102336b1bf57c8d1f2de1cf2"
+          }
+        },
+        {
+          "client_id": "279829059199-4o98ngo8o0ee72t558hb3b9emdli37sb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDKsnU5LA6XIwnaez4Uit_8iE3I87MzSJY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "279829059199-4o98ngo8o0ee72t558hb3b9emdli37sb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
